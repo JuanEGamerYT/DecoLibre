@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -23,7 +24,7 @@ class PieTests(unittest.TestCase):
         self.assertNotIn(Path("Android.bp"), files)
         config = files[Path("decolibre9_arm.mk")].decode()
         for marker in (
-            "ro.config.low_ram=true",
+            "go_defaults_common.mk",
             "atv_base.mk",
             "DecoLibre9Home",
             "TvProvision",
@@ -31,6 +32,23 @@ class PieTests(unittest.TestCase):
             self.assertIn(marker, config)
         self.assertNotIn("vendor/google", config)
         self.assertNotIn("userdebug", (pie.ROOT / "tools/build_pie.sh").read_text())
+
+    def test_legacy_layout(self):
+        files = dict(pie.files())
+        product = files[Path("decolibre9_arm.mk")].decode()
+        self.assertIn("PRODUCT_DEVICE := r329q_v81", product)
+        self.assertIn("PRODUCT_FULL_TREBLE_OVERRIDE := false", product)
+        board = files[Path("r329q_v81/BoardConfig.mk")].decode().splitlines()
+        parts = json.loads((pie.ROOT / "boards/r329q-v8.1/reference.json").read_text())[
+            "partitions"
+        ]
+        self.assertFalse(any(k.endswith("/vendor") for k in parts))
+        (size,) = [
+            v["sectors"] * 512 for k, v in parts.items() if k.endswith("/system")
+        ]
+        self.assertIn(f"BOARD_SYSTEMIMAGE_PARTITION_SIZE := {size}", board)
+        self.assertIn("TARGET_COPY_OUT_VENDOR := system/vendor", board)
+        self.assertIn("TARGET_USES_64_BIT_BINDER := true", board)
 
     def test_no_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(pie, "BASE", {}):

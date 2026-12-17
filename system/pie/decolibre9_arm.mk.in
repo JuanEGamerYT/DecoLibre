@@ -3,12 +3,12 @@ $(call inherit-product, device/google/atv/products/atv_base.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/go_defaults_common.mk)
 
 PRODUCT_NAME := decolibre9_arm
-PRODUCT_DEVICE := generic_arm_a
+PRODUCT_DEVICE := r329q_v81
 PRODUCT_BRAND := DecoLibre
 PRODUCT_MODEL := DecoLibre 9 TV
 PRODUCT_MANUFACTURER := DecoLibre
 PRODUCT_CHARACTERISTICS := tv
-PRODUCT_FULL_TREBLE_OVERRIDE := true
+PRODUCT_FULL_TREBLE_OVERRIDE := false
 PRODUCT_LOCALES := es_AR es_ES en_US
 PRODUCT_AAPT_CONFIG := normal large xlarge tvdpi hdpi xhdpi xxhdpi
 PRODUCT_AAPT_PREF_CONFIG := xhdpi
@@ -17,19 +17,11 @@ PRODUCT_PACKAGES += \
     DecoLibre9Home \
     LatinIME \
     TvProvision \
-    vndk_package \
-    netutils-wrapper-1.0 \
     audio.a2dp.default \
     libvulkan
 
-# The generic board separates vendor properties. Keep the RAM hint on system.
-PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
-    ro.config.low_ram=true \
-    ro.gsi.vndk.version=$(PLATFORM_VNDK_VERSION)
-
 PRODUCT_COPY_FILES += \
     device/decolibre/pie/bootanimation.zip:system/media/bootanimation.zip \
-    build/make/target/product/vndk/init.gsi.rc:system/etc/init/init.gsi.rc \
     frameworks/av/services/audiopolicy/config/audio_policy_configuration_generic.xml:system/etc/audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/primary_audio_policy_configuration.xml:system/etc/primary_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:system/etc/r_submix_audio_policy_configuration.xml \

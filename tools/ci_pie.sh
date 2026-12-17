@@ -8,8 +8,8 @@ fetch() {
     curl -fsSL --retry 3 "https://android.googlesource.com/$1/+/android-9.0.0_r61/$2?format=TEXT" | base64 -d > "$work/$3"
 }
 fetch device/google/atv products/atv_base.mk device/google/atv/products/atv_base.mk
-for f in board/generic_arm_a/BoardConfig.mk board/treble_common.mk product/go_defaults_common.mk; do
-    fetch platform/build target/$f build/make/target/$f
+for f in core/envsetup.mk core/config.mk target/product/go_defaults_common.mk; do
+    fetch platform/build "$f" "build/make/$f"
 done
 python3 tools/pie.py "$work"
 src="$work/device/decolibre/pie"

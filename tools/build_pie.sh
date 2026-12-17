@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Android 9 generic ARM system only. No device access or root.
+# Android 9 R329Q ARM system only. No device access or root.
 set -eo pipefail
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
 tree=$(realpath "${1:?Indicá la raíz de AOSP android-9.0.0_r61}")
@@ -14,10 +14,13 @@ export OUT_DIR="$tree/out-decolibre9"
 source build/envsetup.sh
 lunch decolibre9_arm-user
 [[ $(get_build_var TARGET_ARCH) == arm && $(get_build_var PLATFORM_SDK_VERSION) == 28 && $(get_build_var TARGET_BUILD_VARIANT) == user ]]
+[[ $(get_build_var TARGET_COPY_OUT_VENDOR) == system/vendor && $(get_build_var TARGET_DEVICE) == r329q_v81 ]]
 m -j"${JOBS:-4}" systemimage
 product=$(get_build_var PRODUCT_OUT)
 test -s "$product/system.img"
+test -d "$product/system/vendor" && ! test -L "$product/system/vendor" || exit 1
+test "$(stat -c %s "$product/system.img")" -le 3221225472
 test -s "$product/system/app/DecoLibre9Home/DecoLibre9Home.apk"
 grep -Fx 'ro.build.type=user' "$product/system/build.prop"
 sha256sum "$product/system.img"
-echo 'Imagen genérica de laboratorio sin soporte de arranque para R329Q. No instalar.'
+echo 'Imagen de sistema de laboratorio sin soporte de arranque para R329Q. No instalar.'

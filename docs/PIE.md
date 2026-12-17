@@ -13,7 +13,11 @@ Descomprimí cada archivo en una carpeta independiente y ejecutá `sha256sum -c 
 
 ## Construcción de system.img
 
-El destino de desarrollo usa la [base pública de TV de Pie](https://android.googlesource.com/device/google/atv/+/android-9.0.0_r61/products/atv_base.mk), el teclado LatinIME de AOSP y el inicio DecoLibre. El manifiesto de la aplicación se adapta a la API 28 en una copia temporal. El perfil [go_defaults_common](https://android.googlesource.com/platform/build/+/android-9.0.0_r61/target/product/go_defaults_common.mk) configura las aplicaciones para poca memoria. La [placa genérica ARM de una sola ranura](https://android.googlesource.com/platform/build/+/android-9.0.0_r61/target/board/generic_arm_a/BoardConfig.mk) define una partición de sistema de 900 MiB. Se debe revisar el tamaño al construir el sistema.
+El destino de desarrollo usa la [base pública de TV de Pie](https://android.googlesource.com/device/google/atv/+/android-9.0.0_r61/products/atv_base.mk), el teclado LatinIME de AOSP y el inicio DecoLibre. El manifiesto de la aplicación se adapta a la API 28 en una copia temporal. El perfil [go_defaults_common](https://android.googlesource.com/platform/build/+/android-9.0.0_r61/target/product/go_defaults_common.mk) configura las aplicaciones para poca memoria. La [configuración de placa](../system/pie/BoardConfig.mk.in) selecciona ARMv7, Binder de 64 bits y un máximo de 3 GiB para system. El límite corresponde a 6 291 456 sectores de 512 bytes.
+
+Pie permite [integrar vendor en system](https://android.googlesource.com/platform/build/+/android-9.0.0_r61/core/envsetup.mk). El producto usa `TARGET_COPY_OUT_VENDOR := system/vendor` y desactiva la exigencia de Treble completo. El [ramdisk de AOSP](https://android.googlesource.com/platform/system/core/+/android-9.0.0_r61/rootdir/Android.mk) debe generar el enlace de /vendor a /system/vendor. Hay que comprobarlo en el arranque final. El objetivo systemimage excluye el kernel, que se compila por separado.
+
+Se inspeccionó sin montar la imagen [v123 ARM A-only vanilla nosu](https://github.com/phhusson/treble_experimentations/releases/tag/v123). Aunque es API 28, es una GSI userdebug con Launcher3, depende de un proveedor externo y contiene /xbin/su. La presencia del archivo no demuestra acceso root funcional. Queda descartada para DecoLibre.
 
 Desde el repositorio completo de DecoLibre, con una máquina Linux x86-64 preparada para AOSP 9 y Repo, en un directorio nuevo y con almacenamiento suficiente para el código y los resultados, el procedimiento experimental es el siguiente.
 
@@ -26,7 +30,7 @@ mkdir "$AOSP" && (
 ) && bash tools/build_pie.sh "$AOSP"
 ```
 
-El script comprueba cuatro archivos de la etiqueta fijada, prepara device/decolibre/pie y selecciona decolibre9_arm-user. Pide systemimage y comprueba el tipo de compilación y la existencia del APK. El resultado esperado está bajo out-decolibre9. Aún no se ejecutó la compilación completa de AOSP. Una imagen genérica generada por este procedimiento tampoco se puede instalar directamente en la placa. No incluye aplicaciones propietarias, certificación ni claves de producción.
+El script comprueba cuatro archivos de la etiqueta fijada, prepara device/decolibre/pie y selecciona decolibre9_arm-user. Pide systemimage y comprueba el tipo de compilación y la existencia del APK. El resultado esperado está bajo out-decolibre9. Aún no se ejecutó la compilación completa de AOSP. El resultado sigue siendo una imagen parcial de laboratorio. No incluye aplicaciones propietarias, certificación ni claves de producción.
 
 ## Laboratorio de hardware
 
@@ -51,7 +55,7 @@ El script trabaja en una copia de la revisión indicada, compila sin instalar y 
 
 ## Bloqueos para instalar
 
-La referencia de Rockchip intenta montar /dev/block/by-name/vendor. La [tabla de la unidad original](../boards/r329q-v8.1/reference.json) carece de esa partición y Android 7 usa /system/vendor. Hace falta una implementación de proveedor compatible con Android 9, incluidos gráficos, audio y video, así como un diseño de almacenamiento y arranque validado. No se ha comprobado que el cargador original acepte la imagen ni que se pueda restaurar el sistema. El instalador por microSD queda pendiente de estas pruebas.
+El DTB experimental elimina el montaje de /dev/block/by-name/vendor de la referencia Rockchip. La prueba local con fdtget confirmó un solo montaje temprano, system en ext4 con ro y verify. Queda pendiente validar la ruta del bloque, la firma y el ramdisk en el equipo. La [tabla de la unidad original](../boards/r329q-v8.1/reference.json) carece de esa partición y Android 7 usa /system/vendor. Hace falta una implementación de proveedor compatible con Android 9, incluidos gráficos, audio y video, así como un diseño de almacenamiento y arranque validado. No se ha comprobado que el cargador original acepte la imagen ni que se pueda restaurar el sistema. El instalador por microSD queda pendiente de estas pruebas.
 
 Antes de publicar una ROM se deben comprobar recuperación, dos arranques sin tarjeta, persistencia, HDMI, mando, red, audio y decodificación. El acceso a servicios de video requiere ensayos independientes. Android 9 y esta rama del kernel son antiguos. No uses cuentas personales durante las pruebas de laboratorio.
 

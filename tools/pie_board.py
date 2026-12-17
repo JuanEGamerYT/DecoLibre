@@ -27,6 +27,8 @@ def render(live):
         ' wireless-bluetooth { status = "disabled"; };',
         "};",
         '&sdio { status = "disabled"; };',
+        # /vendor is covered by the verified system partition on this layout.
+        "&firmware_android { fstab { /delete-node/ vendor; }; };",
         "&pwm3 {",
     ]
     for i in range(1, 10):
@@ -62,7 +64,17 @@ def build(kernel, live, out):
         lab.checked(get(node, "status") == "okay", node)
     for node in ("/wireless-wlan", "/wireless-bluetooth", "/dwmmc@30010000"):
         lab.checked(get(node, "status") == "disabled", node)
-    vendor = get("/firmware/android/fstab/vendor", "dev")
+    fstab = "/firmware/android/fstab"
+    mounts = subprocess.check_output(
+        ["fdtget", "-l", dtb, fstab], text=True
+    ).splitlines()
+    lab.checked(mounts == ["system"], "montajes tempranos")
+    lab.checked(get(fstab + "/system", "dev") == "/dev/block/by-name/system", "system")
+    lab.checked(get(fstab + "/system", "type") == "ext4", "tipo")
+    lab.checked("ro" in get(fstab + "/system", "mnt_flags").split(","), "solo lectura")
+    lab.checked(
+        "verify" in get(fstab + "/system", "fsmgr_flags").split(","), "verificación"
+    )
     parts = json.loads((lab.BOARD / "reference.json").read_text())["partitions"]
     report = {
         "ir_profiles": len(children),
@@ -70,7 +82,9 @@ def build(kernel, live, out):
         "keys": sum(
             len(v) // 2 for (_, f), v in keys.items() if f == "rockchip,key_table"
         ),
-        "vendor_required": vendor,
+        "vendor_path": "/system/vendor",
+        "early_mounts": mounts,
+        "vendor_hal_verified": False,
         "vendor_in_stock_map": any(p.endswith("/vendor") for p in parts),
         "radio_enabled": False,
         "boot_verified": False,
