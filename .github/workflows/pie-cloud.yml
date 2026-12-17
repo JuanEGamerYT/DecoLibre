@@ -30,6 +30,16 @@ jobs:
           free -h
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends bc bison build-essential curl flex g++-multilib gperf lib32z1-dev libelf-dev liblz4-tool libncurses-dev libssl-dev libxml2-utils lzop rsync unzip xsltproc zip zlib1g-dev
+          # Pie Clang 4691093 requires the genuine older ABI.
+          (
+            cd "$RUNNER_TEMP"
+            for pkg in libtinfo5_6.4-4_amd64.deb libncurses5_6.4-4_amd64.deb; do
+              curl -fsSL --retry 3 "https://deb.debian.org/debian/pool/main/n/ncurses/$pkg" -o "$pkg"
+            done
+            echo 'dd347f794e651039e7b4c391f86c674fed7f415b3dca6b0937beb0d470f09c1a  libtinfo5_6.4-4_amd64.deb' | sha256sum -c -
+            echo '02f4f7f52c4ce2fc4021793a931bfd85f7870554b8e4d56576d73a4ed0bdb390  libncurses5_6.4-4_amd64.deb' | sha256sum -c -
+            sudo dpkg -i libtinfo5_6.4-4_amd64.deb libncurses5_6.4-4_amd64.deb
+          )
           sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/hostedtoolcache /usr/share/swift /usr/local/share/powershell /usr/share/miniconda /usr/local/share/chromium
           mkdir "$TREE"
           df -h . | tee -a "$GITHUB_STEP_SUMMARY"
@@ -66,7 +76,9 @@ jobs:
           set -eo pipefail
           export PATH="$TREE/prebuilts/python/linux-x86/2.7.5/bin:$PATH"
           export BUILD_NUMBER="DL9.$GITHUB_RUN_NUMBER"
-          bash tools/build_pie.sh "$TREE" 2>&1 | tee "$RUNNER_TEMP/build.log" | tail -100
+          "$TREE/prebuilts/clang/host/linux-x86/clang-4691093/bin/clang" --version
+          bash tools/build_pie.sh "$TREE" 2>&1 | tee "$RUNNER_TEMP/build.log" | awk 'NR%250==0 || /FAILED:|error:|fatal:|failed to build/ {print substr($0,1,500); fflush()}'
+
       - name: Verificar y comprimir system.img
         run: |
           set -euo pipefail
@@ -92,5 +104,6 @@ jobs:
           df -h . | tee -a "$GITHUB_STEP_SUMMARY"
           free -h
           if test -f "$RUNNER_TEMP/build.log"; then
+            tail -45 "$RUNNER_TEMP/build.log" | cut -c1-500
             grep -Ei 'error:|fatal:|FAILED:|killed|no space left' "$RUNNER_TEMP/build.log" | head -40 || true
           fi
