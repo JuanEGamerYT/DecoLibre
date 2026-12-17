@@ -1,0 +1,18 @@
+{
+  "revision": "R329Q_V8.1",
+  "pcb_date": "2020-06-15",
+  "soc_marking": "RK3228A",
+  "compatible": "rockchip,rk3229",
+  "board": "rk30sdk",
+  "abi": "armeabi-v7a",
+  "stock_kernel": "3.10.104",
+  "stock_api": 25,
+  "wifi": "SV6256P",
+  "wifi_module": "ssv6x5x",
+  "ir": "110b0030.pwm",
+  "sd": "30000000.rksdmmc",
+  "sdio": "30010000.rksdmmc",
+  "emmc": "30020000.rksdmmc",
+  "emmc_bytes": 7818182656,
+  "sd_boot_verified": false
+}
