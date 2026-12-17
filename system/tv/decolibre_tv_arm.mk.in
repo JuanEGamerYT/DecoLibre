@@ -1,0 +1,11 @@
+# Android 16 ARM32 generic TV system. Requires a separate Treble vendor.
+$(call inherit-product, device/google/atv/products/gsi_tv_base.mk)
+
+PRODUCT_NAME := decolibre_tv_arm
+PRODUCT_DEVICE := generic
+PRODUCT_BRAND := DecoLibre
+PRODUCT_MODEL := DecoLibre TV ARM (laboratorio)
+PRODUCT_MANUFACTURER := DecoLibre
+PRODUCT_PACKAGES += DecoLibreTvHome
+PRODUCT_COPY_FILES += \
+    device/decolibre/tv/bootanimation.zip:$(TARGET_COPY_OUT_PRODUCT)/media/bootanimation.zip

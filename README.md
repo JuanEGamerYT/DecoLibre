@@ -6,6 +6,8 @@
 
 **Estado experimental** · Todavía no hay una imagen instalable ni una versión certificada por Google. Los artefactos de GitHub Actions son una aplicación de inicio para Android. No los grabes en una microSD. [Seguimiento del instalador](https://github.com/JuanEGamerYT/DecoLibre/issues/1).
 
+[Sistema de TV basado en AOSP 16 para ARM de 32 bits](docs/AOSP_TV.md) · Producto genérico en desarrollo. Pendiente de compilar y portar al hardware.
+
 ## Inicio DecoLibre
 
 La app abre con el perfil DecoLibre y una pantalla de presentación. Usá las flechas y OK para navegar por filas. La barra superior permite buscar en YouTube, abrir la lista de apps, cambiar la interfaz o entrar en los ajustes de Android.
