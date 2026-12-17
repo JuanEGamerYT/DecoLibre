@@ -1,8 +1,22 @@
+![DecoLibre](brand/header.png)
+
 # DecoLibre
 
 **Objetivo** · Instalar Android para TV en la memoria interna de un decodificador usando una microSD de instalación. Una vez instalado, el deco debe arrancar sin tarjeta y permitir cambiar el menú sin reinstalar Android.
 
 **Estado experimental** · Todavía no hay una imagen instalable ni una versión certificada por Google. Los artefactos de GitHub Actions son una aplicación de inicio para Android. No los grabes en una microSD. [Seguimiento del instalador](https://github.com/JuanEGamerYT/DecoLibre/issues/1).
+
+## Inicio DecoLibre
+
+La app abre con el perfil DecoLibre y una pantalla de presentación. Usá las flechas y OK para navegar por filas. La barra superior permite buscar en YouTube, abrir la lista de apps, cambiar la interfaz o entrar en los ajustes de Android.
+
+- **Explorar en YouTube** muestra novedades públicas de los canales elegidos en **Interfaz → Canales de YouTube**. Las portadas ilustradas abren búsquedas por tema. Las tarjetas con nombre del canal abren un video. Si Chrome está disponible, DecoLibre lo usa para estos enlaces. El ícono de YouTube abre la app instalada.
+- **Tus apps** pone primero los accesos instalados del perfil y completa la fila con aplicaciones del dispositivo. El menú Apps también muestra las aplicaciones de TV.
+- **Accesos rápidos** abre funciones locales. **Volver a abrir** recuerda hasta seis aplicaciones lanzadas desde la fila o el menú Apps. Para limpiar esa lista usá **Interfaz → Borrar apps recientes**. No mide el progreso de películas o series.
+
+La app consulta los feeds públicos de youtube.com y descarga miniaturas de i.ytimg.com por HTTPS al abrir y cada 30 minutos en primer plano. Esas solicitudes comunican a Google la IP de la conexión y los identificadores solicitados. No se solicitan credenciales ni se lee el historial de cuentas. Para desactivar las consultas de canales, desmarcá todos y guardá. Los resultados se conservan en memoria. Si no hay novedades disponibles al iniciar, quedan las búsquedas ilustradas.
+
+El [logo vectorial](brand/decolibre.svg) y la [animación para AOSP](system/media/bootanimation.zip) son recursos del proyecto. El APK no modifica la animación de encendido de fábrica. El ZIP de animación no es firmware ni se instala desde recovery.
 
 ## Para qué placa se diseñó
 
@@ -23,7 +37,7 @@ La referencia es la **placa R329Q_V8.1 del 15 de junio de 2020** con los compone
 ## Qué podés hacer hoy
 
 - **Comparar otro deco.** El primer prompt guía una extracción local por ADB y compara los archivos y el mapa de particiones con los del Kanji. También sirve para otra unidad del mismo modelo.
-- **Cambiar solo la interfaz.** El segundo prompt genera un perfil JSON para DecoLibre. La app incluye [Kanji simple](profiles/kanji.json) y [TV panorámica](profiles/tv.json). No hace falta reinstalar Android.
+- **Cambiar solo la interfaz.** El segundo prompt genera un perfil JSON para DecoLibre. La app incluye [DecoLibre](profiles/decolibre.json), [Kanji simple](profiles/kanji.json) y [TV panorámica](profiles/tv.json). No hace falta reinstalar Android.
 - **Trabajar en la imagen.** Falta una base de Android TV compatible y redistribuible para esta revisión, el arranque del instalador y una prueba física de recuperación. [Plan de integración](boards/r329q-v8.1/README.md#qué-falta-para-la-imagen).
 
 ## Cómo funciona el detector

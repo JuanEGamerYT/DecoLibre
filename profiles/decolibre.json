@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "name": "DecoLibre",
+  "title": "Explorar en YouTube",
+  "background": "#292D43",
+  "accent": "#FFFFFF",
+  "columns": 4,
+  "tiles": [
+    {"label":"Netflix","package":"com.netflix.mediaclient"},
+    {"label":"YouTube","package":"com.google.android.youtube.tv"},
+    {"label":"Kodi","package":"org.xbmc.kodi"},
+    {"label":"Navegador","package":"com.android.chrome"},
+    {"label":"Play Store","package":"com.android.vending"},
+    {"label":"Música","package":"com.android.music"},
+    {"label":"Gmail","package":"com.google.android.gm"},
+    {"label":"Navegador web","package":"acr.browser.barebones"},
+    {"label":"Ajustes","package":"com.android.settings"}
+  ]
+}
