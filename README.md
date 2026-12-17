@@ -6,7 +6,7 @@
 
 ## Para qué placa se diseñó
 
-La unidad de referencia es un **Kanji Smarter 4K Plus KJ-SMART4KPLUS, placa R329Q_V8.1 del 15 de junio de 2020**. Un mismo nombre comercial puede corresponder a distintas placas.
+La referencia es la **placa R329Q_V8.1 del 15 de junio de 2020** con los componentes de la tabla. El equipo examinado se vende como Kanji Smarter 4K Plus (KJ-SMART4KPLUS). Un deco de otra marca puede compartir la placa y dos unidades de la misma marca pueden tener componentes distintos. Verificá la revisión impresa, las memorias y el WiFi antes de evaluar una imagen.
 
 | Componente | Unidad de referencia |
 |---|---|
@@ -25,6 +25,15 @@ La unidad de referencia es un **Kanji Smarter 4K Plus KJ-SMART4KPLUS, placa R329
 - **Comparar otro deco.** El primer prompt guía una extracción local por ADB y compara los archivos y el mapa de particiones con los del Kanji. También sirve para otra unidad del mismo modelo.
 - **Cambiar solo la interfaz.** El segundo prompt genera un perfil JSON para DecoLibre. La app incluye [Kanji simple](profiles/kanji.json) y [TV panorámica](profiles/tv.json). No hace falta reinstalar Android.
 - **Trabajar en la imagen.** Falta una base de Android TV compatible y redistribuible para esta revisión, el arranque del instalador y una prueba física de recuperación. [Plan de integración](boards/r329q-v8.1/README.md#qué-falta-para-la-imagen).
+
+## Cómo funciona el detector
+
+1. El deco sigue usando su Android actual. Desde una computadora de la misma red, con autorización en pantalla, corrés [tools/deco.py](tools/deco.py) por ADB. No hace falta una tarjeta.
+2. El programa copia al equipo local una selección de archivos legibles y calcula la huella SHA-256 de cada uno. También lee propiedades del sistema y el mapa de particiones. La referencia incluye 60 archivos y 14 particiones de la unidad examinada.
+3. Compará los resultados en `local/deco-*/differences.json`. Un objeto vacío indica coincidencia de los datos observados. Si hay diferencias, revisá los campos o archivos marcados antes de elegir una base. Una revisión física distinta podría usar exactamente los mismos archivos.
+4. La detección no compila, adapta ni instala una ROM. No hay detección automática desde la microSD. Un futuro instalador necesitará comprobar por sí mismo la placa y el destino antes de escribir en la eMMC.
+
+Las **fuentes** son el código y las configuraciones que permiten reconstruir el kernel, los módulos y el sistema. Un archivo compilado como `ssv6x5x.ko` puede servir para identificar la versión original, pero no aporta el código para recompilarlo. Una [imagen genérica de Android](https://source.android.com/docs/core/tests/vts/gsi) presupone interfaces de hardware compatibles. No hay evidencia de soporte Treble en la unidad de referencia.
 
 ## Antes de usar ADB
 
@@ -106,6 +115,18 @@ azul oscuro, foco de alto contraste y YouTube primero. Otros cambios: ______.
    firmware, los permisos, el launcher predeterminado ni los servicios de Google.
    Cerrá tu conexión con adb disconnect IP:PUERTO.
 ```
+
+## Qué podemos aprender de LineageOS
+
+| Concepto | Alcance |
+|---|---|
+| [Firma del proyecto](https://github.com/LineageOS/lineage_wiki/blob/main/pages/signing_builds.md) | Permite verificar el origen de una compilación con una clave conocida. Una versión oficial de un proyecto comunitario puede llevar su propia firma. |
+| [Aplicaciones de Google](https://github.com/LineageOS/lineage_wiki/blob/main/pages/gapps.md) | LineageOS las ofrece como opción de instalación separada, también para TV. Instalar Play Store no concede certificación. |
+| [Registro de una ROM personalizada](https://www.google.com/android/uncertified/warningauto) | Google contempla el registro de una unidad para usar sus aplicaciones. Esto no certifica la ROM para distribución. |
+| [Play Integrity](https://github.com/LineageOS/lineage_wiki/blob/main/pages/quirks/snet.md) | Las aplicaciones pueden exigir comprobaciones que fallen con una ROM comunitaria. LineageOS no altera las respuestas. |
+| [Compatibilidad de Netflix](https://help.netflix.com/es/node/57688) | El proveedor tiene requisitos propios. La reproducción debe comprobarse aparte. |
+
+Para cada versión de DecoLibre conviene publicar los resultados por separado. Arrancar sin tarjeta, reproducir video, tener Play Store y mostrar certificación de Play Protect son pruebas diferentes.
 
 ## Certificación y aplicaciones
 
