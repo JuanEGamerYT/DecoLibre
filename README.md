@@ -8,6 +8,8 @@
 
 [**DecoLibre 9 · Android 9 y Linux 4.4**](docs/PIE.md) · Objetivo principal para la R329Q_V8.1 con 1 GiB de RAM, ARM de 32 bits y variante user sin root añadido. [Compilar en Actions](https://github.com/JuanEGamerYT/DecoLibre/actions/workflows/decolibre9.yml).
 
+[Evaluar un system.img y sus dependencias](docs/AUDITORIA-PIE.md) · [Consultar la versión de Android en el televisor](info/README.md)
+
 [Experimento anterior de TV genérica con AOSP 16](docs/AOSP_TV.md).
 
 [Compilar en GitHub Actions y comparar Android 9, 11 y 16](docs/ACCIONES.md) · Descargá el APK, el kernel de laboratorio y las fuentes del producto.
