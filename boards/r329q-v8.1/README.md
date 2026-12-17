@@ -9,16 +9,22 @@ Objetivo físico de DecoLibre. La identificación combina inscripciones de una u
 | rksdmmc@30020000 | eMMC, sistema y datos del Android de fábrica | 8 bits |
 | pwm@110b0030 | Receptor infrarrojo, nueve tablas | PWM |
 
-El nodo SD activo en Android no demuestra que el cargador de arranque inicie desde la tarjeta. La ruta Linux con tarjeta insertada y los enlaces by-name aún deben confirmarse.
-
 ## Qué falta para la imagen
 
-1. Conseguir un paquete de soporte de placa con licencia de distribución, cargador compatible con la DDR3 y kernel con sus fuentes y configuración. Comprobar la revisión exacta. El acceso ADB normal no permite leer boot o eMMC en bruto. Conservar una vía probada de recuperación.
-2. Verificar el arranque externo del fabricante y resolver la selección del ramdisk. En la unidad original el enlace fstab.rk30board selecciona bootmode.emmc. El [device.mk de referencia](https://github.com/D042888-2/android_device_rockchip_rk322x/blob/f33a129bfab6d9cc87184ee3bf032224801fa446/device.mk) copia las variantes emmc y unknown. Su [variante SD](https://github.com/D042888-2/android_device_rockchip_rk322x/blob/f33a129bfab6d9cc87184ee3bf032224801fa446/fstab.rk30board.bootmode.sd) usa ff500000, ajeno al árbol observado. No basta con renombrar ese archivo.
-3. En un árbol Android para TV compatible integrar system/product.mk. Comprobar que los servicios de inicio, recovery, almacenamiento, actualizaciones y datos no escriban en eMMC. Probar con una tarjeta dedicada y verificar que al quitarla vuelve el sistema de fábrica. Descartar imágenes de actualización automática de la memoria interna.
-4. Verificar HDMI, mando, suspensión, audio, Ethernet, WiFi y decodificación H.264, HEVC y VP9. Publicar imagen, licencias, fuentes necesarias, huella SHA-256 y resultados solo después de la prueba física.
+El objetivo es **instalar en la eMMC**. La microSD transportaría el instalador una sola vez. El sistema, los datos y el arranque deben quedar en la placa. No hay instalador ni procedimiento de escritura validado. Escribir una imagen equivocada puede borrar los datos y dejar el equipo sin arranque.
 
-El comando `python3 tools/check_sd.py ruta/a/fstab` sirve para revisar un diseño preliminar de cinco montajes por nombre. Solo compara rutas del árbol antiguo y el modo de lectura de system. No valida el contenido de la imagen, el arranque ni las escrituras de otros componentes.
+1. Obtener del fabricante un paquete de soporte compatible con la revisión impresa y la DDR3, el arranque, el kernel y los componentes de TV. Determinar qué se puede compilar y redistribuir. Para el camino certificado hace falta una versión autorizada por el fabricante y Google. No hay evidencia de que el recovery del equipo acepte imágenes de terceros.
+2. Comprobar el modo de instalación por tarjeta que admite el cargador original, los requisitos de firma y la recuperación. Antes de escribir, probar la restauración de la versión de fábrica en una unidad de laboratorio. Un inventario de archivos no permite restaurar la eMMC.
+3. Construir y ensayar por separado el instalador y el sistema interno. El destino debe identificarse por controlador, capacidad y tabla de particiones, nunca solo por el número mmcblk. El [mapa observado](reference.json) expresa start y sectors en sectores de 512 bytes. La partición system original tiene 3 GiB. Una imagen moderna con otra distribución requiere un diseño específico.
+4. Para un prototipo AOSP, integrar system/product.mk en un árbol de TV compatible. Revisar kernel, módulos, HAL, políticas de acceso y montaje. La [fstab de eMMC de referencia](https://github.com/D042888-2/android_device_rockchip_rk322x/blob/f33a129bfab6d9cc87184ee3bf032224801fa446/fstab.rk30board.bootmode.emmc) usa ff520000. El Kanji usa 30020000. El módulo WiFi observado declara vermagic 3.10.104 SMP preempt mod_unload ARMv7 p2v8. Hay que comprobar el ABI y las dependencias completas.
+5. En la unidad de laboratorio, validar la instalación, retirar la tarjeta con el equipo apagado y hacer al menos dos arranques en frío. Confirmar la versión instalada, persistencia de los datos, recuperación y ausencia de dependencias externas. Probar HDMI, mando, suspensión, audio, Ethernet, WiFi y decodificación H.264, HEVC y VP9. Registrar la certificación real por separado.
+6. Publicar solo artefactos redistribuibles con identificación inequívoca de placa, licencias, fuentes necesarias, instrucciones, firma, SHA-256 y resultados de las pruebas.
+
+### Comprobaciones de solo lectura
+
+- `python3 tools/check_emmc.py ruta/a/fstab` valida un fragmento de cinco montajes del diseño antiguo por nombre. Rechaza destinos extra y comprueba que system sea de solo lectura. No valida un instalador ni una fstab moderna.
+- `python3 tools/deco.py IP:PUERTO --montajes` comprueba los montajes activos de system, data y cache en el diseño original, y la ausencia de una segunda tarjeta MMC o SD visible. No prueba por sí solo el origen del cargador. El resultado ya era positivo en Android de fábrica.
+- Dos lecturas consecutivas de la unidad original coincidieron en 60 archivos y 14 particiones. Las nueve tablas de infrarrojos incluyen una propiedad de código y otra de teclas por perfil. Los datos privados y los archivos propietarios permanecen locales.
 
 ## Componentes que hay que conservar o adaptar
 

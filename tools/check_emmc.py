@@ -10,7 +10,7 @@ MOUNTS = {"/system": "system", "/data": "userdata", "/cache": "cache",
 
 
 def check_fstab(text):
-    prefix = "/dev/block/platform/" + BOARD["sd"] + "/by-name/"
+    prefix = "/dev/block/platform/" + BOARD["emmc"] + "/by-name/"
     found = set()
     for number, raw in enumerate(text.splitlines(), 1):
         fields = raw.partition("#")[0].split()
@@ -33,9 +33,9 @@ def check_fstab(text):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit("Uso: python3 tools/check_sd.py ARCHIVO_FSTAB")
+        sys.exit("Uso: python3 tools/check_emmc.py ARCHIVO_FSTAB")
     try:
         check_fstab(Path(sys.argv[1]).read_text())
     except (ValueError, OSError) as error:
         sys.exit(f"RECHAZADA — {error}")
-    print("Rutas coherentes con la hipótesis SD. Arranque y aislamiento sin verificar.")
+    print("Rutas coherentes con la destino eMMC. Arranque e instalación sin verificar.")

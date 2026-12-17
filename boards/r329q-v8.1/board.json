@@ -14,5 +14,8 @@
   "sdio": "30010000.rksdmmc",
   "emmc": "30020000.rksdmmc",
   "emmc_bytes": 7818182656,
-  "sd_boot_verified": false
+  "installation_media": "microsd",
+  "runtime_storage": "emmc",
+  "installer_verified": false,
+  "emmc_boot_verified": false
 }
