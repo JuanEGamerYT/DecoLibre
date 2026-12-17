@@ -1,0 +1,65 @@
+name: DecoLibre 9 · ARM32
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/decolibre9.yml
+      - tools/linux44.sh
+      - tools/pie*.py
+      - system/pie/**
+permissions:
+  contents: read
+jobs:
+  linux44:
+    runs-on: ubuntu-24.04
+    container: debian:trixie-slim
+    timeout-minutes: 45
+    steps:
+      - run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ca-certificates curl git gcc-arm-linux-gnueabihf build-essential bc lzop file xz-utils python3 bison flex libssl-dev device-tree-compiler
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compilar y revisar Linux ARM para Pie
+        shell: bash
+        run: |
+          bash tools/linux44.sh > "$RUNNER_TEMP/build.log" 2>&1 || {
+            grep -Ei 'error:|undefined reference|failed|\*\*\*' "$RUNNER_TEMP/build.log" | head -60 || true
+            tail -20 "$RUNNER_TEMP/build.log"
+            exit 1
+          }
+          cd local/pie-kernel
+          mkdir dist
+          cp out/arch/arm/boot/zImage source.tar.gz linux/COPYING ../../tools/linux44.sh dist/
+          cp out/.config dist/kernel.config
+          bash ../../tools/compare_rk44.sh linux > dist/placas.txt 2> dist/dtc.log
+          cd dist
+          echo "$GITHUB_SHA" > commit.txt
+          echo 'Kernel ARM de laboratorio, sin DTB del equipo, sistema Android ni instalador. No grabar.' > LEEME.txt
+          sha256sum * > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DecoLibre9-Linux44-laboratorio
+          path: local/pie-kernel/dist/
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+  android9:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-28" "build-tools;35.0.0"
+      - run: bash tools/ci_pie.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DecoLibre9-producto-ARM
+          path: build/pie-dist/
+          retention-days: 7
+          if-no-files-found: error
