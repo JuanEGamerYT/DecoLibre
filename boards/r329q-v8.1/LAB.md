@@ -4,7 +4,7 @@ Usamos la rama antigua de [Rockchip Linux](https://github.com/rockchip-linux/ker
 
 ## Repetir las pruebas
 
-En Linux con Bash, Python 3.10+, ADB autorizado, GCC nativo, Make, curl, tar, bc, binutils, file, cpp, device-tree-compiler y el compilador cruzado arm-linux-gnueabihf-gcc. Se usó GCC 14 y binutils 2.44. Desde la raíz del repositorio, reemplazá IP y PUERTO por la dirección del equipo propio.
+En Linux con Bash, Python 3.10+, ADB autorizado, GCC nativo, Make, curl, tar, bc, lzop, binutils, file, cpp, device-tree-compiler y el compilador cruzado arm-linux-gnueabihf-gcc. Se usó GCC 14 y binutils 2.44. Desde la raíz del repositorio, reemplazá IP y PUERTO por la dirección del equipo propio.
 
 ```bash
 adb connect IP:PUERTO
@@ -55,3 +55,9 @@ python3 tools/r329q_pack.py
 ```
 
 El script comprueba la cabecera ARM, el contenido del contenedor KRNL y su CRC. También extrae de nuevo el DTB y compara cada byte. Verifica los límites nominales del mapa de referencia, 12 MiB para kernel y 15 MiB para resource. Guarda ambos archivos y SHA256SUMS en una carpeta privada distinta en cada ejecución. Los tamaños y el formato por sí solos no demuestran qué acepta el cargador. No grabes estos archivos en la tarjeta ni en la eMMC.
+
+### Ejecución local en Raspberry Pi 5
+
+Se compiló Linux ARM 3.10.104 con rockchip_defconfig. En vmlinux se encontraron los 209 nombres que requiere ssv6x5x.ko y los 122 de vcodec_service.ko. El kernel de referencia ya integra vcodec_service. Revisá el arranque original y la interfaz de video antes de elegir una sola implementación.
+
+La prueba generó kernel.img de 8 452 252 bytes y resource.img de 72 192 bytes. Se verificaron el CRC, la extracción del DTB y las sumas SHA-256 locales. El resultado puede variar entre compilaciones. El enlazador informó segmentos con permisos de lectura, escritura y ejecución y una referencia de dvfs_temp_limit_normal a cpu_up en una sección de inicialización. Quedan pendientes su revisión y las pruebas físicas. Esta compilación carece de un sistema Android y de un instalador.

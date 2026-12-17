@@ -19,6 +19,9 @@ if [[ ! -d "$src" ]]; then
     sed -i 's/register const typeof(\*(p)) __r2/register typeof(*(p)) __r2/' "$temp/arch/arm/include/asm/uaccess.h"
     sed -i 's/^ccflags-y+=-Werror$/ccflags-y+=-Werror -Wno-error=attributes/' "$temp"/security/optee_linuxdriver/{core,armtz}/Makefile
     sed -i 's|$(src)|$(srctree)/$(src)|g' "$temp"/drivers/gpu/arm/mali400/{mali,ump}/Kbuild
+    sed -i '/--defsym=_GLOBAL_OFFSET_TABLE_=_GLOBAL_OFFSET_TABLE_/d; /OBJCOPYFLAGS_pie_stage3.o += -j "\.pie\.\*"/s/$/ -j "*UND*"/' "$temp/pie/Makefile"
+    sed -i 's/^$(obj)\/pie.elf: $(obj)\/pie_stage3.o $(KBUILD_PIE_LDS)$/$(obj)\/pie.elf: $(obj)\/pie_stage3.o | $(KBUILD_PIE_LDS)/' "$temp/pie/Makefile"
+    sed -i 's/\.piggydata,#alloc/.piggydata,"a"/' "$temp/arch/arm/boot/compressed/piggy.lzo.S"
     touch "$temp/.decolibre-$rev"
     mv "$temp" "$src"
 fi
