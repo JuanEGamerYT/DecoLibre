@@ -22,3 +22,5 @@ Comparación estática con [Pie v123 ARM A-only vanilla nosu](https://github.com
 La referencia a __android_log_vprint del gestor OMX se resuelve indirectamente. La libion del fabricante exporta ion_get_phys. En el [controlador Rockchip 4.4](https://github.com/rockchip-linux/kernel/blob/9ead5f3cbd6e0abd0ac70002205993c953c227ea/drivers/staging/android/ion/rockchip/rockchip_ion.c) se registra ion_device_create(NULL). Hace falta verificar la interfaz efectiva del kernel antes de considerar reutilizar esa biblioteca. Reemplazar la biblioteca global de Pie podría romper otros clientes.
 
 Para el producto propio se deben compilar o adaptar las capas de gráficos y video contra las interfaces de Pie y el controlador de memoria del kernel elegido. Repetir el análisis sobre esa compilación. Estos hallazgos corresponden a la imagen comparada y no predicen por sí solos el comportamiento de otra ROM.
+
+[Preparar las fuentes experimentales de gráficos, audio y video](../boards/r329q-v8.1/pie/README.md)
