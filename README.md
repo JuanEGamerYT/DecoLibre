@@ -20,6 +20,8 @@ El [logo vectorial](brand/decolibre.svg) y la [animación para AOSP](system/medi
 
 ## Para qué placa se diseñó
 
+[Laboratorio de kernel y controladores de la R329Q_V8.1](boards/r329q-v8.1/LAB.md)
+
 La referencia es la **placa R329Q_V8.1 del 15 de junio de 2020** con los componentes de la tabla. El equipo examinado se vende como Kanji Smarter 4K Plus (KJ-SMART4KPLUS). Un deco de otra marca puede compartir la placa y dos unidades de la misma marca pueden tener componentes distintos. Verificá la revisión impresa, las memorias y el WiFi antes de evaluar una imagen.
 
 | Componente | Unidad de referencia |
