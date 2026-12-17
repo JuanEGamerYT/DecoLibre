@@ -77,6 +77,13 @@ jobs:
           export PATH="$TREE/prebuilts/python/linux-x86/2.7.5/bin:$PATH"
           export BUILD_NUMBER="DL9.$GITHUB_RUN_NUMBER"
           "$TREE/prebuilts/clang/host/linux-x86/clang-4691093/bin/clang" --version
+          # Soong rewrites LANG. Limit the C locale to the legacy Flex binary.
+          lex="$TREE/prebuilts/misc/linux-x86/flex/flex-2.5.39"
+          mv "$lex" "$lex.real"
+          printf '%s\n' '#!/bin/sh' 'export LC_ALL=C' 'exec "$0.real" "$@"' > "$lex"
+          chmod +x "$lex"
+          "$lex" -o"$RUNNER_TEMP/policy_scan.c" "$TREE/external/selinux/checkpolicy/policy_scan.l"
+          test -s "$RUNNER_TEMP/policy_scan.c"
           bash tools/build_pie.sh "$TREE" 2>&1 | tee "$RUNNER_TEMP/build.log" | awk 'NR%250==0 || /FAILED:|error:|fatal:|failed to build/ {print substr($0,1,500); fflush()}'
 
       - name: Verificar y comprimir system.img
