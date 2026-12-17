@@ -4,9 +4,11 @@
 
 **Objetivo** · Instalar Android para TV en la memoria interna de un decodificador usando una microSD de instalación. Una vez instalado, el deco debe arrancar sin tarjeta y permitir cambiar el menú sin reinstalar Android.
 
-**Estado experimental** · Todavía no hay una imagen instalable ni una versión certificada por Google. Los artefactos de GitHub Actions son una aplicación de inicio para Android. No los grabes en una microSD. [Seguimiento del instalador](https://github.com/JuanEGamerYT/DecoLibre/issues/1).
+**Estado experimental** · Todavía no hay una imagen instalable ni una versión certificada por Google. Los artefactos de GitHub Actions incluyen aplicaciones, fuentes y kernels de laboratorio. No los grabes en una microSD. [Seguimiento del instalador](https://github.com/JuanEGamerYT/DecoLibre/issues/1).
 
-[Sistema de TV basado en AOSP 16 para ARM de 32 bits](docs/AOSP_TV.md) · Producto genérico en desarrollo. Pendiente de compilar y portar al hardware.
+[**DecoLibre 9 · Android 9 y Linux 4.4**](docs/PIE.md) · Objetivo principal para la R329Q_V8.1 con 1 GiB de RAM, ARM de 32 bits y variante user sin root añadido. [Compilar en Actions](https://github.com/JuanEGamerYT/DecoLibre/actions/workflows/decolibre9.yml).
+
+[Experimento anterior de TV genérica con AOSP 16](docs/AOSP_TV.md).
 
 [Compilar en GitHub Actions y comparar Android 9, 11 y 16](docs/ACCIONES.md) · Descargá el APK, el kernel de laboratorio y las fuentes del producto.
 
