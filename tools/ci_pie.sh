@@ -19,7 +19,7 @@ bt="$ANDROID_HOME/build-tools/35.0.0"
 jar="$ANDROID_HOME/platforms/android-28/android.jar"
 "$bt/aapt2" compile --dir "$src/res" -o "$work/res.zip"
 "$bt/aapt2" link -o "$work/base.apk" -I "$jar" --manifest "$src/AndroidManifest.xml" -A "$src/assets" --java "$work/gen" "$work/res.zip"
-javac -source 8 -target 8 -encoding UTF-8 -bootclasspath "$jar" -d "$work/classes" "$src"/src/*.java "$work"/gen/org/decolibre/home/R.java
+javac --release 8 -encoding UTF-8 -classpath "$jar" -d "$work/classes" "$src"/src/*.java "$work"/gen/org/decolibre/home/R.java
 "$bt/d8" --min-api 21 --lib "$jar" --output "$work" "$work"/classes/org/decolibre/home/*.class
 (cd "$work" && zip -q base.apk classes.dex)
 "$bt/zipalign" -f 4 "$work/base.apk" "$work/aligned.apk"
