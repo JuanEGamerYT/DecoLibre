@@ -8,6 +8,8 @@
 
 [Sistema de TV basado en AOSP 16 para ARM de 32 bits](docs/AOSP_TV.md) · Producto genérico en desarrollo. Pendiente de compilar y portar al hardware.
 
+[Compilar en GitHub Actions y comparar Android 9, 11 y 16](docs/ACCIONES.md) · Descargá el APK, el kernel de laboratorio y las fuentes del producto.
+
 ## Inicio DecoLibre
 
 La app abre con el perfil DecoLibre y una pantalla de presentación. Usá las flechas y OK para navegar por filas. La barra superior permite buscar en YouTube, abrir la lista de apps, cambiar la interfaz o entrar en los ajustes de Android.
