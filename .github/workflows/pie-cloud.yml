@@ -1,0 +1,25 @@
+name: Pie · espacio y compilación experimental
+on:
+  workflow_dispatch:
+  push:
+    branches: [pie-cloud]
+    paths: [.github/workflows/pie-cloud.yml]
+permissions:
+  contents: read
+jobs:
+  disk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Medir almacenamiento y acceso a las fuentes
+        run: |
+          set -euo pipefail
+          nproc
+          free -h
+          df -h / /mnt "$RUNNER_TEMP"
+          git ls-remote --exit-code https://android.googlesource.com/platform/manifest refs/tags/android-9.0.0_r61
+          apt-cache policy repo
+          sudo du -sh /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache /usr/local/share/boost /opt/google /opt/microsoft /usr/local/share/chromium /usr/lib/jvm /usr/share/swift /usr/local/share/powershell /usr/share/miniconda || true
