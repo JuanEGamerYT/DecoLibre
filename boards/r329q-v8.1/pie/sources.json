@@ -1,0 +1,26 @@
+{
+  "audio": {
+    "commit": "97eada8554a7479ca3a0d79dc8cdefbed9e207a0",
+    "sha256": "9c9092200471faeeba6888d9fb62403ffe2588b6a036c5e34cd722e89a113808"
+  },
+  "hwcomposer": {
+    "commit": "d19336e4764fdfdaa2bc7946c4f1521668b80191",
+    "sha256": "dcadb6548c2398dd5329eb7a049b068747c6dcd89e934e1cd95e530da3aca79b"
+  },
+  "libgralloc": {
+    "commit": "0a803e5083ba1cf5c1e43c30d3931dfd59b40db7",
+    "sha256": "91ded5f3385d4e9e205dc282daf07c5e470fd306ef24cc0d94af22464c25543f"
+  },
+  "librga": {
+    "commit": "b1f943bc5674cf39ed68e268cda4fa0cb9065a49",
+    "sha256": "a4b434d3686167ab0a4b0671ac88816b827707412bfde135a26385c075cfeef5"
+  },
+  "librkvpu": {
+    "commit": "37e4130116ef0a6152485ca2a197dd9a4afe14f0",
+    "sha256": "f047ee22235cb9b1bc545415496e0ddd28508c48940a4d4297cdfc40205ea9f0"
+  },
+  "omx_il": {
+    "commit": "23c87d6e03ddcd15d8b80681f201308ad484c8bb",
+    "sha256": "4664e4255d1f65108a1c5b07e7049e0a0b53d921ff839bc768324aacf690f44d"
+  }
+}
