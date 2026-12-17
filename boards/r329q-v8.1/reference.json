@@ -1,0 +1,147 @@
+{
+  "partitions": {
+    "/dev/block/platform/30020000.rksdmmc/by-name/backup": {
+      "block": "mmcblk0p9",
+      "sectors": 131072,
+      "start": 196608
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/baseparamer": {
+      "block": "mmcblk0p4",
+      "sectors": 2048,
+      "start": 49152
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/boot": {
+      "block": "mmcblk0p7",
+      "sectors": 24576,
+      "start": 106496
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/cache": {
+      "block": "mmcblk0p10",
+      "sectors": 262144,
+      "start": 327680
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/kernel": {
+      "block": "mmcblk0p6",
+      "sectors": 24576,
+      "start": 81920
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/kpanic": {
+      "block": "mmcblk0p12",
+      "sectors": 8192,
+      "start": 622592
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/metadata": {
+      "block": "mmcblk0p11",
+      "sectors": 32768,
+      "start": 589824
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/misc": {
+      "block": "mmcblk0p3",
+      "sectors": 8192,
+      "start": 40960
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/recovery": {
+      "block": "mmcblk0p8",
+      "sectors": 65536,
+      "start": 131072
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/resource": {
+      "block": "mmcblk0p5",
+      "sectors": 30720,
+      "start": 51200
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/system": {
+      "block": "mmcblk0p13",
+      "sectors": 6291456,
+      "start": 630784
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/trust": {
+      "block": "mmcblk0p2",
+      "sectors": 16384,
+      "start": 24576
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/uboot": {
+      "block": "mmcblk0p1",
+      "sectors": 8192,
+      "start": 16384
+    },
+    "/dev/block/platform/30020000.rksdmmc/by-name/userdata": {
+      "block": "mmcblk0p14",
+      "sectors": 8347648,
+      "start": 6922240
+    }
+  },
+  "properties": {
+    "compatible": "rockchip,rk3229",
+    "kernel": "3.10.104",
+    "mmcblk0_sectors": "15269888",
+    "ro.board.platform": "rk322x",
+    "ro.build.version.sdk": "25",
+    "ro.product.board": "rk30sdk",
+    "ro.product.cpu.abilist": "armeabi-v7a,armeabi",
+    "ro.product.device": "rk322x_box"
+  },
+  "sha256": {
+    "/proc/device-tree/pwm@110b0030/ir_key1/rockchip,key_table": "0b34fc82b15696a823a0b391974c9aef491c343a81022c6983c7db9df59ae63d",
+    "/proc/device-tree/pwm@110b0030/ir_key1/rockchip,usercode": "cc1c097af6b35c18ffbcd6dbb776711270f03a73c91aa7b006e9e764ee4bfe8e",
+    "/proc/device-tree/pwm@110b0030/ir_key2/rockchip,key_table": "32e505a8af7450ab687690e7b57bb47d70c2dfbba4b3d7ee8ac264cb52a1b332",
+    "/proc/device-tree/pwm@110b0030/ir_key2/rockchip,usercode": "63fecd7ab0f52f7a91357c4fe9b7e7b378bbd078c765f9cabcd9d0b1b5c0b853",
+    "/proc/device-tree/pwm@110b0030/ir_key3/rockchip,key_table": "d653372807d43fe5a50dde063ab2aa384e5a4dad525fc2abe01d2717e7844c05",
+    "/proc/device-tree/pwm@110b0030/ir_key3/rockchip,usercode": "ecbf82fca87d2d0003bd91550635f9fab87804912464b17adc6ef89a35397239",
+    "/proc/device-tree/pwm@110b0030/ir_key4/rockchip,key_table": "90cc695febb54f5506b6208f1264c0bed75ff6bae368533bb200e37c900ef43f",
+    "/proc/device-tree/pwm@110b0030/ir_key4/rockchip,usercode": "23d580f96a1ae9d47b48acee6f12e8f108c0779a7eba94e021b1973166837951",
+    "/proc/device-tree/pwm@110b0030/ir_key5/rockchip,key_table": "da64b4ef8e58fae0e5588d2e95d848fddb48b86f85fa28c942089e9b4d75e42b",
+    "/proc/device-tree/pwm@110b0030/ir_key5/rockchip,usercode": "ea919e8ba87e7411acf425c3cd0642b592a3d44b737c69f6a00bc04b601ffc6b",
+    "/proc/device-tree/pwm@110b0030/ir_key6/rockchip,key_table": "6d37807d17bd5c6b3f18c284e345156af1ae30db8c065c4b1e03e598746a3a1f",
+    "/proc/device-tree/pwm@110b0030/ir_key6/rockchip,usercode": "0c5b79532b897848c1fbe44b9209ff3e34fee4bb1a290e4b623b5e49be3b558c",
+    "/proc/device-tree/pwm@110b0030/ir_key7/rockchip,key_table": "5374959c0c457733571eb66c2f4479fd5136e6f293b417ce05cf03f536e54667",
+    "/proc/device-tree/pwm@110b0030/ir_key7/rockchip,usercode": "8f8ae599431660d83b0d16eaf817403e15c455c5e9834b42f416d262258a9ff4",
+    "/proc/device-tree/pwm@110b0030/ir_key8/rockchip,key_table": "055023d074e904fd51d94c3dc94f34121d689f8bcc74deb6f54dc7b8f7048b5c",
+    "/proc/device-tree/pwm@110b0030/ir_key8/rockchip,usercode": "318ed13950b5cac410bd4081e7441f1748f8d36890e481ea5bd9df5fc3f4218e",
+    "/proc/device-tree/pwm@110b0030/ir_key9/rockchip,key_table": "e94d0908e3b3c2b4ef85c8d710991a14a5c62df5ff94754966753f6ab82d7274",
+    "/proc/device-tree/pwm@110b0030/ir_key9/rockchip,usercode": "bf4571113cd8c2262425e5bc5c38ace8909f4215569f49ad115f87445d596d02",
+    "/system/etc/audio_policy.conf": "a6a7890b1069f8d03e95c5e29fe15c87e31f450f2460bdcc192b8f96b41d5436",
+    "/system/etc/firmware/ssv6x5x-sw.bin": "4bf11aebbdb59cfbcc360827d6f3bf9742ae379c4397f7869b71771462bc1486",
+    "/system/etc/firmware/ssv6x5x-wifi.cfg": "10f5e12be1d96ebefc140b4002639a9cea397deebcc5593c0c406593a91c690e",
+    "/system/etc/firmware/ssv6x5x.cfg": "a69c4a353f31995556c67461a6814d5974153d11c17d68e2ae9f7454a963206e",
+    "/system/etc/media_codecs.xml": "79c4c375789d015c084f8182d0a64a98502dd8e068876f15e993c9a1da7913b4",
+    "/system/etc/media_codecs_google_audio.xml": "13bcc2bc40f06c9c9a06f5c762d434d9f903557a8a700065015eaac1c30967bb",
+    "/system/etc/media_codecs_google_video.xml": "0836a9d7311d8d2ee0e6fd269520be4a3c816cfa3c3ec0e11d3656a929957ba8",
+    "/system/etc/media_codecs_performance.xml": "e40deaf151fb8d5372038d163a6397c8f545f45e8bdac339889556b5d6e96d23",
+    "/system/etc/media_codecs_rk_vpu.xml": "08fe845f2876739c97fca88409bcd340d28f4d24fd194d3eb2c53323827210d6",
+    "/system/etc/media_profiles_default.xml": "cdd089cacef0479d5c4226338a40009141f42a62bab05297f88b71b48c95deac",
+    "/system/etc/permissions/tv_core_hardware.xml": "656b9a74dcb3989871b9a064f2867d06b649ee63058785217ef9cc5d76c0ed05",
+    "/system/lib/egl/libGLES_mali.so": "82f5bc8742026be1ed67db15eb50be7361b3be926d6f90a2d1711163c00ace1c",
+    "/system/lib/hw/audio.primary.default.so": "25509018e9a552acf1e755cca799b9222e2de4b06126a673fb5c7f8bdf23bd6b",
+    "/system/lib/hw/audio.primary.rk30board.so": "e1e41f71f8c2e5aad6888b255f294ed876d2b2bb47daa18e8f4e84d719e8dda1",
+    "/system/lib/hw/audio_policy.default.so": "b2da473f035b76ef4270fedee83b656890d5ae8f200a822fa661fcf611e0ceed",
+    "/system/lib/hw/gralloc.default.so": "f9399b9a78ca90a5e751d3a9b799ef5ad9ecc8b4368fd1a0888946ddbba9bad3",
+    "/system/lib/hw/gralloc.rk30board.so": "43d84f513508c78665990af250823394f82a0f8bcf43999bdb3f45d27b17d621",
+    "/system/lib/hw/hdmi_cec.rk30board.so": "439298a1244eca8263b839afd31037f5c7e78e31370558cf9d8599edf4637de4",
+    "/system/lib/hw/hwcomposer.rk30board.so": "f2d1573be90abbfac2e3fbdfbd735bf2cf9340eb9299704d7f76bce17b772aa2",
+    "/system/lib/hw/lights.rk322x.so": "8205987360a3eef23663f8e1ee38a1d582758e8245a30c416c07de59d34daff9",
+    "/system/lib/hw/power.rk322x.so": "2d0e88193f5c6abc68a8a2de2a212e5ed01de95466db71653a61a41f634a5d3d",
+    "/system/lib/hw/tv_input.default.so": "a3dc28334f01aa0d4d7e3838c747262d39232c52a0115b6a257f151d372b3329",
+    "/system/lib/libOMX_Core.so": "d32486fdcf5598fa5624fb46bdc06a4e03f4e98232c5dbf5621639fb6698254e",
+    "/system/lib/libRkOMX_Resourcemanager.so": "de2bbccac5e83246e03e852e41098f568c5e46e04323f004a8831b5c22f5f6c9",
+    "/system/lib/libmpp.so": "953bfec23c9204199e8c090c324cbb5c4292798f29ebe9b12f8fff126d9d0c84",
+    "/system/lib/libomxvpu_dec.so": "c2aa5c6cca3cecaa92a1d9eaaf816e9b1e0a26f319d973ed0ab8fb3bf979f680",
+    "/system/lib/libomxvpu_enc.so": "1722e2f8edda2336d8997c5ba0deaf154c0657e833f06453ce5313fa6e58fd5a",
+    "/system/lib/librga.so": "12d4959c8d3aef47c0fed00cf216221351668dc51634aaba4974852ac4b355e6",
+    "/system/lib/librk_vpuapi.so": "c2f543c74124fa944411409a45af1043f1a02637eb777173e5887b382e8f4bee",
+    "/system/lib/libvpu.so": "5d139bfe652d335ffeb112c12e8a9fd0b2e68d08c87ea62236be809488a4cfa5",
+    "/system/lib/modules/8189es.ko": "5fbc31f4ee0e55be52dfffa754f4790cdce0c0870415e715705ca3c1f5e56c08",
+    "/system/lib/modules/8189fs.ko": "5ac194afbbe0cb0fafd446762d43c762b2a9a7bb499cfe3487697a0bf8b39a31",
+    "/system/lib/modules/8723bs.ko": "06a23e45e096741da3b2593b7aa3cc3317dcecbc3f34c9244c73ef0a7000e27d",
+    "/system/lib/modules/8723cs.ko": "f459a128fd6a14afedf2cb916fddce59963a5b9041198e765572571c94b9988c",
+    "/system/lib/modules/9012p.ko": "0e2ef1394e0b4a4dcb8545b4c3ecef6bd0ec65a8dce562b2a1662e6b9ed72365",
+    "/system/lib/modules/ssv6051.ko": "c376bc389368397ab8db18b86f671de3a247ccd65c985e3740daeea5d9fa40b2",
+    "/system/lib/modules/ssv6x5x.ko": "ecb3a12bdee8a4a031fadd1f051339dd680d7bd3ca8b8be2053cc3e34a7c953f",
+    "/system/lib/modules/vcodec_service.ko": "9cbdd789b90f0ddba386d57913caa0edf41fad141ec4d7450048d90bd026d603",
+    "/system/usr/keylayout/110b0030_pwm.kl": "f824d563fde67cbdc51f65c3ab46b35e64a2f0c68e3ee91e3e0c0f6c9a6b87ac",
+    "/system/usr/keylayout/ff420030_pwm.kl": "4dbabb3835b9e96edfb4a1d58e558d5576424d9e74dd209e047e9960f69cdf70",
+    "/system/usr/keylayout/ff680030_pwm.kl": "4dbabb3835b9e96edfb4a1d58e558d5576424d9e74dd209e047e9960f69cdf70",
+    "/system/usr/keylayout/rk29-keypad.kl": "797605e420cb1db83f34da3060fff4731372cc0c17d3a0784c1ede4b6c65c365"
+  },
+  "unreadable": []
+}

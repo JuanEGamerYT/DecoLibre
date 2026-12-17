@@ -7,4 +7,4 @@ Para personalizar un deco, limitá los cambios a un JSON nuevo o al perfil solic
 3. Ejecutá python3 tools/check.py ARCHIVO y python3 -m unittest discover -s tests cuando tengas el repositorio. Si solo generás texto, aclarale al usuario que la validación queda pendiente.
 4. Entregá el JSON y los pasos para aplicarlo y revertirlo. Nunca publiques datos del dispositivo.
 
-Para tareas explícitas de mantenimiento de código o soporte de otra placa, separá los cambios en su propio PR. No declares una imagen probada sin evidencia de arranque físico y retorno al sistema original.
+Para tareas explícitas de mantenimiento de código o soporte de otra placa, separá los cambios en su propio PR. No declares una imagen probada sin evidencia de instalación, arranque físico sin tarjeta y recuperación del sistema original.

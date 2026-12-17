@@ -1,19 +1,117 @@
 # DecoLibre
 
-Un sistema Android para decos con una base fija para cada placa y un menú que cualquiera pueda personalizar con IA. El primer objetivo es una **microSD de arranque para R329Q_V8.1 con RK3228A**. Kanji simple es el diseño inicial, sin logotipo.
+**Objetivo** · Instalar Android para TV en la memoria interna de un decodificador usando una microSD de instalación. Una vez instalado, el deco debe arrancar sin tarjeta y permitir cambiar el menú sin reinstalar Android.
 
-**Estado experimental · Todavía no hay una imagen .img de Android TV para grabar.** Lo disponible hoy es la interfaz compilable y una ficha de placa. El APK se abre dentro de Android. No contiene el sistema operativo.
+**Estado experimental** · Todavía no hay una imagen instalable ni una versión certificada por Google. Los artefactos de GitHub Actions son una aplicación de inicio para Android. No los grabes en una microSD. [Seguimiento del instalador](https://github.com/JuanEGamerYT/DecoLibre/issues/1).
 
-| Componente | Estado |
+## Para qué placa se diseñó
+
+La unidad de referencia es un **Kanji Smarter 4K Plus KJ-SMART4KPLUS, placa R329Q_V8.1 del 15 de junio de 2020**. Un mismo nombre comercial puede corresponder a distintas placas.
+
+| Componente | Unidad de referencia |
 |---|---|
-| Menú Android con control remoto | Compilación de pruebas, pendiente de prueba en el deco |
-| Kanji simple y TV panorámica | Perfiles JSON incluidos |
-| Integración en AOSP | Archivos de producto preparados, sin compilación completa |
-| Arranque desde microSD sin escribir en eMMC | Pendiente de validar en la placa física |
+| SoC | Rockchip RK3228A según el encapsulado. El árbol del kernel anuncia rockchip,rk3229 |
+| RAM | 4 × Hynix H5TQ2G43BFR, 1 GiB DDR3 nominal |
+| Almacenamiento | SK hynix H26M41204HPR, 8 GB eMMC nominales |
+| WiFi | SV6256P por SDIO, módulo ssv6x5x |
+| Mando | Infrarrojo PWM 110b0030, nueve perfiles en el árbol de dispositivos |
+| Gráficos, video y audio | Mali, Rockchip OMX/MPP, audio y HDMI-CEC rk30board |
+| Android de fábrica observado | Base 7.1.2, API 25, ARM de 32 bits, kernel 3.10.104. La interfaz muestra 10.1 |
 
-## Personalizar
+[Detalles de la placa](boards/r329q-v8.1/README.md) · [Referencia SHA-256](boards/r329q-v8.1/reference.json) · [Cómo colaborar](CONTRIBUTING.md)
 
-[Copiá el prompt para tu IA](docs/INTERFAZ.md) y adjuntá [Kanji simple](profiles/kanji.json) o [TV panorámica](profiles/tv.json). El archivo controla colores, título, columnas y accesos. La IA no necesita acceso al televisor, a GitHub ni al sistema operativo.
+## Qué podés hacer hoy
+
+- **Comparar otro deco.** El primer prompt guía una extracción local por ADB y compara los archivos y el mapa de particiones con los del Kanji. También sirve para otra unidad del mismo modelo.
+- **Cambiar solo la interfaz.** El segundo prompt genera un perfil JSON para DecoLibre. La app incluye [Kanji simple](profiles/kanji.json) y [TV panorámica](profiles/tv.json). No hace falta reinstalar Android.
+- **Trabajar en la imagen.** Falta una base de Android TV compatible y redistribuible para esta revisión, el arranque del instalador y una prueba física de recuperación. [Plan de integración](boards/r329q-v8.1/README.md#qué-falta-para-la-imagen).
+
+## Antes de usar ADB
+
+En el televisor, buscá la dirección IP en Ajustes → Red o consultá los dispositivos conectados al router. Usá únicamente un equipo propio o autorizado en una red de confianza. Anotá también el puerto que muestre Android. El Kanji de referencia ya escuchaba en 5555 con depuración USB habilitada. En otros modelos puede hacer falta [emparejamiento inalámbrico](https://developer.android.com/tools/adb) y el puerto de conexión puede ser distinto. No publiques ADB en Internet.
+
+Necesitás Python 3.9 o superior, ADB y una copia local de este repositorio. Ejecutá los comandos desde la raíz. Sustituí IP y PUERTO por tus valores. Si tu IA no puede ejecutar comandos en tu computadora, pedile los pasos para ejecutarlos vos. No le envíes claves privadas o copias de memoria interna.
+
+## Prompt 1 · Identificar la placa y preparar una adaptación
+
+Copiá este bloque y completá la primera línea. La etapa de inventario solo lee el deco.
+
+```text
+Tengo autorización para trabajar en el deco IP:PUERTO. Placa y componentes conocidos: ______.
+Usá el repositorio JuanEGamerYT/DecoLibre. El objetivo es instalar Android TV
+en la eMMC mediante una microSD temporal y arrancar después sin tarjeta.
+
+1. Comprobá adb version y la IP que te di. Si falta, ayudame a encontrarla en
+   Ajustes de red o en mi router. No pruebes otros equipos. Si Android muestra
+   emparejamiento, guiame con adb pair IP:PUERTO_DE_EMPAREJAMIENTO y dejá que
+   ingrese el código localmente. Usá después el puerto de conexión.
+2. Ejecutá adb connect IP:PUERTO y adb devices -l. Si aparece unauthorized,
+   esperá a que verifique la huella y acepte en la TV. Confirmá el modelo con
+   adb -s IP:PUERTO shell getprop ro.product.model. Detenete si no es el mío.
+3. Corré python3 tools/deco.py IP:PUERTO. Conservá en local/ los archivos
+   accesibles del equipo. Revisá inventory.json y differences.json. Incluí
+   audio, HDMI-CEC, gráficos, video, WiFi, módulos, mando y tablas infrarrojas.
+   Señalá todo lo que no se pudo leer o no está contemplado por la herramienta.
+   No uses root, no leas datos personales y no publiques binarios propietarios.
+4. Compará con boards/r329q-v8.1/reference.json y board.json. Verificá por
+   separado la revisión impresa, RAM, SoC, WiFi, almacenamiento, kernel, ABI,
+   firmware, posiciones y tamaños de las particiones y método de recuperación.
+5. Si coincide, buscá en Releases una imagen verificada para esa revisión.
+   Comprobá procedencia, licencia, firma, SHA-256 y pruebas de arranque sin SD.
+   Si falta la imagen, informalo. No confundas un APK con una imagen instalable.
+6. Si hay diferencias, creá una ficha nueva en boards/ para mi revisión y una
+   rama de adaptación sin sobrescribir la referencia. Prepará una tabla por
+   componente con origen, hash, compatibilidad, licencia y prueba pendiente.
+   Si existe una base compatible y autorizada, adaptá en el árbol de fuentes
+   la configuración de placa, kernel, módulos, HAL, firmware WiFi y mando.
+   Recompilá lo necesario. Si falta una dependencia, indicá cuál y detené esa
+   etapa. Nunca copies módulos entre kernels suponiendo que funcionarán.
+7. Entregá el diagnóstico, diferencias, resultados de pruebas y próximos pasos.
+   Separá la certificación verificada de la simple compatibilidad técnica.
+   No modifiques la identidad ni las protecciones. No flashees el dispositivo.
+   Para una instalación futura pedime autorización específica después de
+   verificar imagen, copia restaurable y recuperación en caso de fallo.
+8. Cerrá la conexión que abriste con adb disconnect IP:PUERTO.
+```
+
+La herramienta busca una lista acotada de archivos en system y vendor y las tablas IR del nodo conocido. En otras placas puede faltar cobertura, incluso para controladores integrados en el kernel. Un archivo presente puede estar inactivo. No extrae el cargador, el kernel completo, claves, datos de cuentas ni una copia restaurable.
+
+Cada lectura crea una carpeta privada en `local/`, excluida de Git. No la compartas. El código de salida 0 indica coincidencia de lo observado, 2 indica diferencias o lecturas incompletas y 1 indica un error de ejecución. La comparación es contra el Android de fábrica de referencia. Una actualización legítima también puede producir diferencias.
+
+## Prompt 2 · Personalizar por IA sin reinstalar el sistema
+
+Ejemplo para conservar un menú Kanji sencillo. El selector de documentos del televisor permite confirmar el cambio. [Alternativa sin ADB](docs/INTERFAZ.md).
+
+```text
+Mi deco autorizado está en IP:PUERTO. Quiero cambiar únicamente el menú de
+DecoLibre. Preferencias: estilo Kanji sencillo, sin logo, tres columnas, fondo
+azul oscuro, foco de alto contraste y YouTube primero. Otros cambios: ______.
+
+1. Leé AGENTS.md y docs/INTERFAZ.md. Conectate solo a mi equipo con
+   adb connect IP:PUERTO. Verificá la autorización, el modelo y que ya exista
+   adb -s IP:PUERTO shell pm path org.decolibre.home. Si no está instalado,
+   entregame el JSON y explicame qué falta sin instalar ni reemplazar nada.
+2. Usá profiles/kanji.json o profiles/tv.json como plantilla. Confirmá solo
+   los paquetes de los accesos que te pedí mediante pm path. No recopiles
+   el listado completo de apps. Conservá una copia de mi perfil si te lo di.
+3. Guardá el nuevo diseño en mi-tv.json sin sobrescribir mis archivos. Cambiá
+   solo el título, nombre, colores, columnas y accesos dentro del esquema 1.
+   Ejecutá python3 tools/check.py mi-tv.json y corregí cualquier error.
+4. Si DecoLibre está instalado, ejecutá
+   python3 tools/deco.py IP:PUERTO --perfil mi-tv.json
+   Indicame el nombre verificado en Descargas. Guiame para elegir Interfaz →
+   Importar JSON desde archivo → Descargas y confirmar en el televisor.
+5. Comprobá conmigo que pueda navegar con flechas y OK. Para volver, elegí
+   Interfaz → Kanji simple o reimportá el archivo anterior. No cambies el
+   firmware, los permisos, el launcher predeterminado ni los servicios de Google.
+   Cerrá tu conexión con adb disconnect IP:PUERTO.
+```
+
+## Certificación y aplicaciones
+
+[Google explica los requisitos de compatibilidad y licencia](https://source.android.com/docs/compatibility/compatibility-faq). AOSP permite construir un sistema, pero instalarlo, copiar controladores o pasar pruebas no concede una licencia de Google Play. Una modificación del firmware puede afectar la certificación existente. Un perfil JSON cambia solo la app y no acredita el estado del equipo.
+
+Verificá **Play Store → Ajustes → Información → Certificación de Play Protect**. La unidad de referencia mostró «Dispositivo no certificado». Si necesitás certificación, consultá al [fabricante](https://kanji.com.ar/servicio-tecnico/) por una versión oficial para la revisión exacta. [Ayuda de Google](https://support.google.com/googleplay/answer/7165974?hl=es). La disponibilidad de Netflix y su calidad de reproducción dependen también del proveedor.
 
 ## Probar la interfaz en Android existente
 
@@ -35,7 +133,7 @@ La salida es `build/DecoLibre-debug.apk`. El proceso crea una clave local de dep
 
 Para integrar el menú en una compilación de desarrollo AOSP basada en Make, ubicá este repositorio en `vendor/decolibre`, compilá el APK y añadí al producto de TV la línea `$(call inherit-product, vendor/decolibre/system/product.mk)`. El módulo precompilado se llama DecoLibreHome. Se conserva la selección de inicio manual. Esto presupone que ya existe un árbol de Android funcional para la placa. No convierte por sí solo un Android de tablet en Android TV.
 
-## Colaborar con otra placa
+## Participar
 
 Consultá la [ficha de hardware y los requisitos de arranque](boards/r329q-v8.1/README.md) y [cómo colaborar](CONTRIBUTING.md). Los paquetes de controladores, kernel, cargador y árbol de dispositivos pertenecen a cada placa. La interfaz es común.
 
