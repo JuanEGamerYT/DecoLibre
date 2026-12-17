@@ -65,6 +65,16 @@ def stage(cache):
     change(
         hal / "omx_il/osal/Android.mk", "-DUSE_DRM", "-DUSE_DRM -DDECOLIBRE_R329Q_DRM"
     )
+    # The upstream setup script changes Git hooks and records the host user.
+    change(
+        hal / "omx_il/Android.mk",
+        "$(info $(shell ($(LOCAL_PATH)/compile_setup.sh $(LOCAL_PATH))))",
+        "# OMX_COMPILE_INFO generated offline",
+    )
+    commit = sources["omx_il"]["commit"]
+    (hal / "omx_il/include/rockchip/git_info.h").write_text(
+        f'#define OMX_COMPILE_INFO "DecoLibre OMX {commit}"\n'
+    )
     return dest
 
 
