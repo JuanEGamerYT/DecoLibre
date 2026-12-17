@@ -93,124 +93,228 @@ public class Home extends Activity {
         Toast.makeText(this, value, Toast.LENGTH_LONG).show();
     }
 
-    private LinearLayout row() {
+    private GradientDrawable shape(int fill,int radius,int stroke) {
+        GradientDrawable d = new GradientDrawable();
+        d.setCornerRadius(unit(radius));
+        d.setColor(fill);
+        if (stroke != 0) d.setStroke(unit(4),stroke);
+        return d;
+    }
+
+    private TextView label(String text,int size) {
+        TextView v = new TextView(this);
+        v.setText(text);
+        v.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        v.setTextSize(0,unit(size));
+        v.setTextColor(Color.WHITE);
+        v.setSingleLine();
+        v.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        v.setGravity(Gravity.CENTER);
+        return v;
+    }
+
+    private LinearLayout group(LinearLayout parent) {
+        LinearLayout g = new LinearLayout(this);
+        g.setBackground(shape(0x52b8bfd9,40,0));
+        g.setPadding(unit(5),unit(5),unit(5),unit(5));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2,-2);
+        lp.setMargins(0,0,unit(14),0);
+        parent.addView(g,lp);
+        return g;
+    }
+
+    private TextView nav(LinearLayout parent,String name,int w,int icon,Runnable action) {
+        TextView v = label(icon == 0 ? name : "",21);
+        v.setContentDescription(name);
+        v.setFocusable(true);
+        v.setOnClickListener(view -> action.run());
+        if (icon != 0) {
+            int m = (w-26)/2;
+            v.setPadding(unit(m),0,unit(m),0);
+            android.graphics.drawable.Drawable symbol = getDrawable(icon).mutate();
+            symbol.setBounds(0,0,unit(26),unit(26));
+            v.setCompoundDrawables(symbol,null,null,null);
+        }
+        v.setOnFocusChangeListener((view,focused) -> {
+            v.setBackground(shape(focused ? 0xfff6f8ff : 0,35,0));
+            v.setTextColor(focused ? 0xff192136 : Color.WHITE);
+            if (icon != 0) v.getCompoundDrawables()[0].setTint(focused ? 0xff192136 : Color.WHITE);
+        });
+        parent.addView(v,unit(w),unit(52));
+        return v;
+    }
+
+    private LinearLayout rail(String text) {
+        TextView h = label(text,23);
+        h.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+        h.setPadding(unit(85),0,0,0);
+        page.addView(h,-1,unit(40));
+        HorizontalScrollView pane = new HorizontalScrollView(this);
+        pane.setHorizontalScrollBarEnabled(false);
+        pane.setFocusable(false);
+        pane.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        pane.setHorizontalFadingEdgeEnabled(false);
+        pane.setClipToPadding(false);
+        pane.setPadding(unit(70),0,unit(70),0);
         LinearLayout line = new LinearLayout(this);
-        line.setGravity(Gravity.CENTER_VERTICAL);
-        page.addView(line, -1, -2);
+        pane.addView(line,-2,-2);
+        page.addView(pane,-1,-2);
         return line;
     }
 
-    private void paint(TextView b, boolean focused, int base) {
-        GradientDrawable tile = new GradientDrawable();
-        tile.setCornerRadius(unit(21));
-        tile.setColor(base);
-        tile.setStroke(unit(focused ? 5 : 1), focused ? accent : 0x35ffffff);
-        b.setBackground(tile);
-        b.setTextColor(focused ? accent : Color.WHITE);
-        b.setScaleX(focused ? 1.035f : 1);
-        b.setScaleY(focused ? 1.035f : 1);
-    }
-
-    private TextView add(LinearLayout row, String text, int height, int base, Runnable action) {
-        TextView b = new TextView(this);
+    private FrameLayout card(LinearLayout line,int width,int height,String name,int fill,Runnable run) {
+        FrameLayout b = new FrameLayout(this);
+        b.setContentDescription(name);
         b.setFocusable(true);
-        b.setClickable(true);
-        b.setGravity(Gravity.CENTER);
-        b.setTextSize(0, unit(height > 110 ? 26 : 22));
-        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        b.setMaxLines(2);
-        b.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        b.setText(text);
-        b.setPadding(unit(12),0,unit(12),0);
-        paint(b, false, base);
-        b.setOnFocusChangeListener((view, focus) -> paint(b, focus, base));
-        b.setOnClickListener(view -> action.run());
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,unit(height),1);
-        int gap = unit(12);
-        params.setMargins(gap,gap,gap,gap);
-        row.addView(b,params);
+        b.setOnClickListener(v -> run.run());
+        int radius = width==height ? width : 19;
+        b.setBackground(shape(fill,radius,0));
+        b.setClipToOutline(true);
+        b.setOnFocusChangeListener((v,on) -> {
+            b.setForeground(on ? shape(0,radius,accent) : null);
+            b.setScaleX(on ? 1.055f : 1f);
+            b.setScaleY(on ? 1.055f : 1f);
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(unit(width),unit(height));
+        int gap = unit(width==height ? 10 : 13);
+        lp.setMargins(gap,unit(12),gap,unit(16));
+        line.addView(b,lp);
         return b;
     }
 
-    private void icon(TextView view, String pkg) {
-        try {
-            android.graphics.drawable.Drawable icon = getPackageManager().getApplicationIcon(pkg);
-            icon.setBounds(0,0,unit(74),unit(74));
-            view.setCompoundDrawablePadding(unit(10));
-            view.setCompoundDrawables(null,icon,null,null);
-        } catch (PackageManager.NameNotFoundException missing) {
-            view.append("\n· Sin instalar ·");
-        }
+    private void art(LinearLayout row,int width,int image,String name,Runnable action) {
+        FrameLayout b = card(row,width,width*9/16,name,0xff1b2946,action);
+        ImageView poster = new ImageView(this);
+        poster.setImageResource(image);
+        poster.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        b.addView(poster,-1,-1);
+        TextView t = label(name,24);
+        t.setGravity(Gravity.BOTTOM|Gravity.START);
+        t.setPadding(unit(19),0,unit(12),unit(14));
+        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0,0x05000000,0xcc020714}));
+        b.addView(t,-1,-1);
     }
 
-    private void action(LinearLayout menu, String name, int symbol, Runnable run) {
-        TextView button = add(menu,name,86,0xff14273b,run);
-        button.setCompoundDrawablePadding(unit(8));
-        android.graphics.drawable.Drawable icon = getDrawable(symbol).mutate();
-        icon.setTint(0xffb9d7e6);
-        icon.setBounds(0,0,unit(29),unit(29));
-        button.setCompoundDrawables(icon,null,null,null);
-        button.setPadding(unit(34),0,unit(30),0);
+    private void web(String query) {
+        android.net.Uri uri = android.net.Uri.parse("https://www.youtube.com/results")
+            .buildUpon().appendQueryParameter("search_query",query).build();
+        Intent i = new Intent(Intent.ACTION_VIEW,uri);
+        if (getPackageManager().getLaunchIntentForPackage("com.android.chrome")!=null)
+            i.setPackage("com.android.chrome");
+        open(i);
+    }
+
+    private void search() {
+        EditText input = new EditText(this);
+        input.setSingleLine();
+        input.setHint("Buscar en YouTube");
+        new AlertDialog.Builder(this).setTitle("Buscar en YouTube").setView(input)
+            .setNegativeButton("Cancelar",null).setPositiveButton("Buscar",(d,i) -> {
+                String text = input.getText().toString().trim();
+                if (!text.isEmpty()) web(text);
+            }).show();
+    }
+
+    private void appCircle(LinearLayout line,String pkg,String name) {
+        PackageManager pm = getPackageManager();
+        try {
+            android.graphics.drawable.Drawable d = pm.getApplicationIcon(pkg);
+            int bg = pkg.equals("com.netflix.mediaclient") ? Color.BLACK :
+                    pkg.equals("org.xbmc.kodi") ? 0xff193644 : 0xfff3f5fa;
+            FrameLayout b = card(line,94,94,name,bg,() -> launch(pkg));
+            ImageView iv = new ImageView(this);
+            iv.setImageDrawable(d);
+            int size = unit(68);
+            b.addView(iv,new FrameLayout.LayoutParams(size,size,Gravity.CENTER));
+            if (pkg.equals("com.google.android.youtube.tv"))
+                b.setOnLongClickListener(v -> {web("videos populares"); return true;});
+        } catch (PackageManager.NameNotFoundException ignored) {}
     }
 
     private void show(JSONObject p) throws JSONException {
         background = Color.parseColor(p.getString("background"));
         accent = Color.parseColor(p.getString("accent"));
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(background);
-        ImageView sky = new ImageView(this);
-        sky.setImageResource(R.drawable.horizon);
-        sky.setScaleType(ImageView.ScaleType.FIT_XY);
-        root.addView(sky,-1,unit(720));
-        if (background != 0xff071321)
-            sky.setColorFilter((background & 0xffffff) | 0x88000000,PorterDuff.Mode.SRC_ATOP);
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{0xff374c61,background,0xff201f35}));
+        View glow = new View(this);
+        GradientDrawable mist = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{0x99825072,0x00342447});
+        mist.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        mist.setGradientCenter(.83f,.16f);
+        mist.setGradientRadius(unit(810));
+        glow.setBackground(mist);
+        root.addView(glow,-1,-1);
         ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
         root.addView(scroll,-1,-1);
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(unit(60),unit(58),unit(60),unit(46));
+        page.setPadding(0,unit(43),0,unit(38));
         scroll.addView(page);
-        LinearLayout header = row();
-        header.setPadding(unit(10),0,unit(12),0);
-        ImageView title = new ImageView(this);
-        title.setImageResource(R.drawable.wordmark);
-        title.setContentDescription("DecoLibre");
-        header.addView(title,unit(345),unit(72));
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(unit(80),0,unit(80),unit(28));
+        page.addView(header,-1,-2);
+        ImageView avatar = new ImageView(this);
+        avatar.setImageResource(R.drawable.deco_icon);
+        avatar.setBackground(shape(0xff071321,60,0));
+        avatar.setClipToOutline(true);
+        LinearLayout.LayoutParams badge = new LinearLayout.LayoutParams(unit(56),unit(56));
+        badge.rightMargin = unit(16);
+        header.addView(avatar,badge);
+        LinearLayout tabs = group(header);
+        nav(tabs,"Buscar",56,R.drawable.search,this::search);
+        TextView first = nav(tabs,"Página principal",207,0,() -> scroll.smoothScrollTo(0,0));
+        nav(tabs,"Apps",92,0,this::apps);
+        nav(tabs,"Interfaz",112,0,this::choose);
+        LinearLayout controls = group(header);
+        nav(controls,"Red",56,R.drawable.network,() -> open(new Intent(Settings.ACTION_WIFI_SETTINGS)));
+        nav(controls,"Ajustes",56,R.drawable.settings,() -> open(new Intent(Settings.ACTION_SETTINGS)));
         header.addView(new Space(this),new LinearLayout.LayoutParams(0,1,1));
         TextClock clock = new TextClock(this);
         clock.setFormat12Hour("HH:mm");
         clock.setFormat24Hour("HH:mm");
-        clock.setTextSize(0, unit(32));
+        clock.setTextSize(0,unit(24));
         clock.setTextColor(Color.WHITE);
         header.addView(clock);
-        TextView caption = new TextView(this);
-        caption.setText(p.getString("title"));
-        caption.setTextSize(0,unit(34));
-        caption.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
-        caption.setTextColor(Color.WHITE);
-        caption.setPadding(unit(12),unit(102),unit(12),unit(10));
-        page.addView(caption);
+        header.addView(label("   |   DecoLibre",24));
+        LinearLayout topics = rail(p.getString("title"));
+        int width = 1070 / p.getInt("columns");
+        art(topics,width,R.drawable.andes,"Patagonia",() -> web("Patagonia argentina 4K"));
+        art(topics,width,R.drawable.space,"Universo",() -> web("documentales del universo español"));
+        art(topics,width,R.drawable.beats,"Música lo-fi",() -> web("lofi radio"));
+        art(topics,width,R.drawable.sea,"Océanos",() -> web("océanos documentales español"));
+        art(topics,width,R.drawable.city,"Ciudades",() -> web("ciudades del mundo 4k"));
+        art(topics,width,R.drawable.wild,"Naturaleza",() -> web("naturaleza 4k relajante"));
+        page.addView(new Space(this),-1,unit(19));
+        LinearLayout shortcuts = rail("Tus apps");
         JSONArray tiles = p.getJSONArray("tiles");
-        int cols = p.getInt("columns");
-        LinearLayout line = null;
-        TextView first = null;
-        for (int i = 0; i < tiles.length(); i++) {
-            if (i % cols == 0) line = row();
-            JSONObject t = tiles.getJSONObject(i);
-            String pkg = t.getString("package");
-            int base = 0xff192f46;
-            if (pkg.contains("youtube")) base = 0xff41212e;
-            if (pkg.equals("com.netflix.mediaclient")) base = 0xff1e1823;
-            if (pkg.equals("org.xbmc.kodi")) base = 0xff10395b;
-            TextView tile = add(line,t.getString("label"),185,base,() -> launch(pkg));
-            icon(tile,pkg);
-            if (i == 0) first = tile;
+        Set<String> listed = new HashSet<>();
+        for (int i=0;i<tiles.length();i++) {
+            JSONObject t=tiles.getJSONObject(i);
+            String pkg=t.getString("package");
+            if (listed.add(pkg)) appCircle(shortcuts,pkg,t.getString("label"));
         }
-        LinearLayout menu = row();
-        menu.setPadding(0,unit(12),0,0);
-        action(menu,"Aplicaciones",R.drawable.apps,this::apps);
-        action(menu,"Interfaz",R.drawable.palette,this::choose);
-        action(menu,"Ajustes",R.drawable.settings,() -> open(new Intent(Settings.ACTION_SETTINGS)));
+        for (ResolveInfo r : getPackageManager().queryIntentActivities(
+                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)) {
+            String pkg = r.activityInfo.packageName;
+            if (listed.size()>=18) break;
+            if (!pkg.equals(getPackageName()) && listed.add(pkg))
+                appCircle(shortcuts,pkg,r.loadLabel(getPackageManager()).toString());
+        }
+        page.addView(new Space(this),-1,unit(15));
+        LinearLayout quick = rail("Accesos rápidos");
+        art(quick,267,R.drawable.city,"Aplicaciones",this::apps);
+        art(quick,267,R.drawable.wild,"Personalizar",this::choose);
+        art(quick,267,R.drawable.sea,"Wi-Fi",() -> open(new Intent(Settings.ACTION_WIFI_SETTINGS)));
+        art(quick,267,R.drawable.space,"Ajustes",() -> open(new Intent(Settings.ACTION_SETTINGS)));
+        recent = new LinearLayout(this);
+        recent.setOrientation(LinearLayout.VERTICAL);
+        page.addView(recent,-1,-2);
+        updateRecent();
         setContentView(root);
         first.requestFocus();
         if (intro) {
@@ -229,19 +333,52 @@ public class Home extends Activity {
         }
     }
 
-    private void open(Intent intent) {
+    private LinearLayout recent;
+    private void updateRecent() {
+        if (recent==null) return;
+        recent.removeAllViews();
+        String last=prefs.getString("last","");
+        if (last.isEmpty()) return;
+        LinearLayout saved=page;
+        page=recent;
+        LinearLayout line=rail("Volver a abrir");
+        for (String pkg:last.split(",")) {
+            try {
+                PackageManager pm=getPackageManager();
+                String name=pm.getApplicationLabel(pm.getApplicationInfo(pkg,0)).toString();
+                FrameLayout item=card(line,250,88,name,0xff253750,() -> launch(pkg));
+                item.addView(label(name,21),-1,-1);
+            } catch (PackageManager.NameNotFoundException ignored) {}
+        }
+        page=saved;
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        updateRecent();
+    }
+
+    private boolean open(Intent intent) {
         try {
             if (intent == null) throw new ActivityNotFoundException();
             startActivity(intent);
+            return true;
         } catch (RuntimeException error) {
             message("Aplicación no disponible en este equipo");
+            return false;
         }
     }
 
     private void launch(String pkg) {
         PackageManager pm = getPackageManager();
         Intent intent = pm.getLeanbackLaunchIntentForPackage(pkg);
-        open(intent != null ? intent : pm.getLaunchIntentForPackage(pkg));
+        if (open(intent != null ? intent : pm.getLaunchIntentForPackage(pkg))) {
+            List<String> ids = new ArrayList<>();
+            ids.add(pkg);
+            for (String id:prefs.getString("last","").split(","))
+                if (!id.isEmpty() && !id.equals(pkg) && ids.size()<6) ids.add(id);
+            prefs.edit().putString("last",android.text.TextUtils.join(",",ids)).apply();
+        }
     }
 
     private void apps() {
