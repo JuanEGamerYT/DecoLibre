@@ -5,7 +5,7 @@ from tools.check import ROOT, check, validate
 
 class Profiles(unittest.TestCase):
     def test_builtins(self):
-        for name in ("kanji", "tv"):
+        for name in ("decolibre", "kanji", "tv"):
             check(ROOT / "profiles" / (name + ".json"))
 
     def test_invalid(self):

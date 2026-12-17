@@ -16,3 +16,4 @@ __pycache__/
 .idea/
 /local/
 /mi-tv*.json
+!/system/media/bootanimation.zip

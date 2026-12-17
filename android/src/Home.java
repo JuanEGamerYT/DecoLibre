@@ -17,15 +17,17 @@ public class Home extends Activity {
     private final List<JSONObject> presets = new ArrayList<>();
     private SharedPreferences prefs;
     private int accent, background;
+    private boolean intro;
     private LinearLayout page;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        intro = state == null;
         prefs = getSharedPreferences("ui", MODE_PRIVATE);
         try {
             for (String file : getAssets().list("profiles"))
                 presets.add(read(getAssets().open("profiles/" + file)));
-            JSONObject selected = presets.get(0);
+            JSONObject selected = read(getAssets().open("profiles/decolibre.json"));
             try {
                 selected = parse(prefs.getString("profile", selected.toString()));
             } catch (Exception invalid) {
@@ -83,8 +85,8 @@ public class Home extends Activity {
         return p;
     }
 
-    private int dp(int value) {
-        return Math.round(getResources().getDisplayMetrics().density * value);
+    private int unit(int n) {
+        return Math.round(n * getResources().getDisplayMetrics().widthPixels / 1280f);
     }
 
     private void message(String value) {
@@ -93,72 +95,138 @@ public class Home extends Activity {
 
     private LinearLayout row() {
         LinearLayout line = new LinearLayout(this);
+        line.setGravity(Gravity.CENTER_VERTICAL);
         page.addView(line, -1, -2);
         return line;
     }
 
-    private void paint(Button b, boolean focused) {
+    private void paint(TextView b, boolean focused, int base) {
         GradientDrawable tile = new GradientDrawable();
-        tile.setCornerRadius(dp(12));
-        tile.setColor(focused ? accent : 0xff293448);
-        tile.setStroke(dp(2), focused ? Color.WHITE : 0x44ffffff);
+        tile.setCornerRadius(unit(21));
+        tile.setColor(base);
+        tile.setStroke(unit(focused ? 5 : 1), focused ? accent : 0x35ffffff);
         b.setBackground(tile);
-        b.setTextColor(focused && (299*Color.red(accent) + 587*Color.green(accent) + 114*Color.blue(accent)) > 135000 ? Color.BLACK : Color.WHITE);
+        b.setTextColor(focused ? accent : Color.WHITE);
+        b.setScaleX(focused ? 1.035f : 1);
+        b.setScaleY(focused ? 1.035f : 1);
     }
 
-    private Button add(LinearLayout row, String text, int height, Runnable action) {
-        Button b = new Button(this);
-        b.setAllCaps(false);
-        b.setTextSize(height > 70 ? 19 : 15);
+    private TextView add(LinearLayout row, String text, int height, int base, Runnable action) {
+        TextView b = new TextView(this);
+        b.setFocusable(true);
+        b.setClickable(true);
+        b.setGravity(Gravity.CENTER);
+        b.setTextSize(0, unit(height > 110 ? 26 : 22));
+        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         b.setMaxLines(2);
+        b.setEllipsize(android.text.TextUtils.TruncateAt.END);
         b.setText(text);
-        b.setPadding(dp(4),0,dp(4),0);
-        paint(b, false);
-        b.setOnFocusChangeListener((view, focus) -> paint(b, focus));
+        b.setPadding(unit(12),0,unit(12),0);
+        paint(b, false, base);
+        b.setOnFocusChangeListener((view, focus) -> paint(b, focus, base));
         b.setOnClickListener(view -> action.run());
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,dp(height),1);
-        int gap = dp(5);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,unit(height),1);
+        int gap = unit(12);
         params.setMargins(gap,gap,gap,gap);
         row.addView(b,params);
         return b;
     }
 
+    private void icon(TextView view, String pkg) {
+        try {
+            android.graphics.drawable.Drawable icon = getPackageManager().getApplicationIcon(pkg);
+            icon.setBounds(0,0,unit(74),unit(74));
+            view.setCompoundDrawablePadding(unit(10));
+            view.setCompoundDrawables(null,icon,null,null);
+        } catch (PackageManager.NameNotFoundException missing) {
+            view.append("\n· Sin instalar ·");
+        }
+    }
+
+    private void action(LinearLayout menu, String name, int symbol, Runnable run) {
+        TextView button = add(menu,name,86,0xff14273b,run);
+        button.setCompoundDrawablePadding(unit(8));
+        android.graphics.drawable.Drawable icon = getDrawable(symbol).mutate();
+        icon.setTint(0xffb9d7e6);
+        icon.setBounds(0,0,unit(29),unit(29));
+        button.setCompoundDrawables(icon,null,null,null);
+        button.setPadding(unit(34),0,unit(30),0);
+    }
+
     private void show(JSONObject p) throws JSONException {
         background = Color.parseColor(p.getString("background"));
         accent = Color.parseColor(p.getString("accent"));
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(background);
+        ImageView sky = new ImageView(this);
+        sky.setImageResource(R.drawable.horizon);
+        sky.setScaleType(ImageView.ScaleType.FIT_XY);
+        root.addView(sky,-1,unit(720));
+        if (background != 0xff071321)
+            sky.setColorFilter((background & 0xffffff) | 0x88000000,PorterDuff.Mode.SRC_ATOP);
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(background);
+        root.addView(scroll,-1,-1);
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(32),dp(18),dp(32),dp(24));
+        page.setPadding(unit(60),unit(58),unit(60),unit(46));
         scroll.addView(page);
         LinearLayout header = row();
-        TextView title = new TextView(this);
-        title.setText(p.getString("title"));
-        title.setTextSize(28);
-        title.setTextColor(Color.WHITE);
-        header.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        header.setPadding(unit(10),0,unit(12),0);
+        ImageView title = new ImageView(this);
+        title.setImageResource(R.drawable.wordmark);
+        title.setContentDescription("DecoLibre");
+        header.addView(title,unit(345),unit(72));
+        header.addView(new Space(this),new LinearLayout.LayoutParams(0,1,1));
         TextClock clock = new TextClock(this);
-        clock.setTextSize(22);
+        clock.setFormat12Hour("HH:mm");
+        clock.setFormat24Hour("HH:mm");
+        clock.setTextSize(0, unit(32));
         clock.setTextColor(Color.WHITE);
         header.addView(clock);
-        LinearLayout menu = row();
-        add(menu,"Aplicaciones",54,this::apps);
-        add(menu,"Interfaz",54,this::choose);
-        add(menu,"Ajustes",54,() -> open(new Intent(Settings.ACTION_SETTINGS)));
+        TextView caption = new TextView(this);
+        caption.setText(p.getString("title"));
+        caption.setTextSize(0,unit(34));
+        caption.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        caption.setTextColor(Color.WHITE);
+        caption.setPadding(unit(12),unit(102),unit(12),unit(10));
+        page.addView(caption);
         JSONArray tiles = p.getJSONArray("tiles");
         int cols = p.getInt("columns");
         LinearLayout line = null;
-        Button first = null;
+        TextView first = null;
         for (int i = 0; i < tiles.length(); i++) {
             if (i % cols == 0) line = row();
             JSONObject t = tiles.getJSONObject(i);
             String pkg = t.getString("package");
-            Button tile = add(line,t.getString("label"),92,() -> launch(pkg));
+            int base = 0xff192f46;
+            if (pkg.contains("youtube")) base = 0xff41212e;
+            if (pkg.equals("com.netflix.mediaclient")) base = 0xff1e1823;
+            if (pkg.equals("org.xbmc.kodi")) base = 0xff10395b;
+            TextView tile = add(line,t.getString("label"),185,base,() -> launch(pkg));
+            icon(tile,pkg);
             if (i == 0) first = tile;
         }
-        setContentView(scroll);
+        LinearLayout menu = row();
+        menu.setPadding(0,unit(12),0,0);
+        action(menu,"Aplicaciones",R.drawable.apps,this::apps);
+        action(menu,"Interfaz",R.drawable.palette,this::choose);
+        action(menu,"Ajustes",R.drawable.settings,() -> open(new Intent(Settings.ACTION_SETTINGS)));
+        setContentView(root);
         first.requestFocus();
+        if (intro) {
+            intro = false;
+            FrameLayout cover = new FrameLayout(this);
+            cover.setBackgroundColor(Color.BLACK);
+            ImageView logo = new ImageView(this);
+            logo.setImageResource(R.drawable.wordmark);
+            cover.addView(logo,new FrameLayout.LayoutParams(unit(520),unit(108),Gravity.CENTER));
+            root.addView(cover,-1,-1);
+            cover.setClickable(true);
+            logo.setAlpha(0f);
+            logo.animate().alpha(1f).setDuration(350);
+            cover.animate().alpha(0f).setStartDelay(1350).setDuration(350)
+                .withEndAction(() -> root.removeView(cover));
+        }
     }
 
     private void open(Intent intent) {

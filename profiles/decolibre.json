@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "DecoLibre",
+  "title": "Favoritos",
+  "background": "#071321",
+  "accent": "#54F5D1",
+  "columns": 3,
+  "tiles": [
+    {"label":"YouTube","package":"com.google.android.youtube.tv"},
+    {"label":"Netflix","package":"com.netflix.mediaclient"},
+    {"label":"Kodi","package":"org.xbmc.kodi"}
+  ]
+}

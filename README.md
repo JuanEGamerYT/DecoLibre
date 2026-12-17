@@ -1,3 +1,5 @@
+![DecoLibre](brand/header.png)
+
 # DecoLibre
 
 **Objetivo** · Instalar Android para TV en la memoria interna de un decodificador usando una microSD de instalación. Una vez instalado, el deco debe arrancar sin tarjeta y permitir cambiar el menú sin reinstalar Android.
