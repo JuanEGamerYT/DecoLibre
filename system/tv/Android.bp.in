@@ -1,0 +1,13 @@
+android_app {
+    name: "DecoLibreTvHome",
+    srcs: ["src/*.java"],
+    manifest: "AndroidManifest.xml",
+    resource_dirs: ["res"],
+    asset_dirs: ["assets"],
+    sdk_version: "current",
+    min_sdk_version: "21",
+    target_sdk_version: "35",
+    product_specific: true,
+    overrides: ["TvSampleLeanbackLauncher"],
+    optimize: { enabled: false },
+}
