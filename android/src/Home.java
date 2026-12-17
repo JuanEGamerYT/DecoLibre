@@ -18,6 +18,7 @@ public class Home extends Activity {
     private SharedPreferences prefs;
     private int accent, background;
     private boolean intro;
+    private boolean resumedOnce;
     private LinearLayout page;
 
     @Override public void onCreate(Bundle state) {
@@ -177,7 +178,12 @@ public class Home extends Activity {
                 if (b.isFocused()) b.requestRectangleOnScreen(new Rect(-unit(34),-unit(8),
                     b.getWidth()+unit(34),b.getHeight()+unit(10)),true);
             });
-            b.setForeground(on ? shape(0,radius,accent) : null);
+            if (on && width==height) {
+                android.graphics.drawable.LayerDrawable ring = new android.graphics.drawable.LayerDrawable(
+                    new android.graphics.drawable.Drawable[]{shape(0,radius,accent),shape(0,radius,0xff122034)});
+                ring.setLayerInset(1,unit(4),unit(4),unit(4),unit(4));
+                b.setForeground(ring);
+            } else b.setForeground(on ? shape(0,radius,accent) : null);
             b.setScaleX(on ? 1.055f : 1f);
             b.setScaleY(on ? 1.055f : 1f);
         });
@@ -189,16 +195,16 @@ public class Home extends Activity {
     }
 
     private void art(LinearLayout row,int width,int image,String name,Runnable action) {
-        FrameLayout b = card(row,width,width*9/16,name,0xff1b2946,action);
+        FrameLayout b = card(row,width,row==quick ? 94 : width*9/16,name,0xff1b2946,action);
         ImageView poster = new ImageView(this);
         poster.setImageResource(image);
         poster.setScaleType(ImageView.ScaleType.CENTER_CROP);
         b.addView(poster,-1,-1);
         TextView t = label(name,24);
-        t.setGravity(Gravity.BOTTOM|Gravity.START);
-        t.setPadding(unit(19),0,unit(12),unit(14));
+        t.setGravity(row==quick ? Gravity.CENTER : Gravity.BOTTOM|Gravity.START);
+        if (row!=quick) t.setPadding(unit(19),0,unit(12),unit(14));
         t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0,0x05000000,0xcc020714}));
+                row==quick ? new int[]{0x6008172a,0xa5051123} : new int[]{0,0x05000000,0xcc020714}));
         b.addView(t,-1,-1);
     }
 
@@ -308,9 +314,9 @@ public class Home extends Activity {
         page.addView(new Space(this),-1,unit(14));
         shortcuts = rail("Tus apps");
         appsTitle=(TextView)page.getChildAt(page.getChildCount()-2);
-        refreshApps.run();
+        refreshApps();
         page.addView(new Space(this),-1,unit(15));
-        LinearLayout quick = rail("Accesos rápidos");
+        quick = rail("Accesos rápidos");
         art(quick,267,R.drawable.city,"Aplicaciones",this::apps);
         art(quick,267,R.drawable.wild,"Personalizar",this::choose);
         art(quick,267,R.drawable.sea,"Wi-Fi",() -> open(new Intent(Settings.ACTION_WIFI_SETTINGS)));
@@ -353,7 +359,7 @@ public class Home extends Activity {
     private JSONObject currentProfile;
     private TextView appsTitle;
     private LinearLayout shortcuts;
-    private final Runnable refreshApps = () -> {
+    private void refreshApps() {
         if (shortcuts == null) return;
         int index = shortcuts.indexOfChild(shortcuts.getFocusedChild());
         shortcuts.removeAllViews();
@@ -373,7 +379,7 @@ public class Home extends Activity {
                 appCircle(shortcuts,pkg,r.loadLabel(getPackageManager()).toString());
         }
         if (index>=0 && index<shortcuts.getChildCount()) shortcuts.getChildAt(index).requestFocus();
-    };
+    }
 
     private void channelOptions() {
         boolean[] selected=new boolean[CHANNELS.length];
@@ -429,7 +435,7 @@ public class Home extends Activity {
         title.setPadding(unit(12),unit(28),unit(12),unit(10));
         title.setGravity(Gravity.START|Gravity.BOTTOM);
         title.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{0,0xa0000000,0xf0050712}));
+            new int[]{0,0xd9050712,0xff050712}));
         b.addView(title,new FrameLayout.LayoutParams(-1,unit(88),Gravity.BOTTOM));
         TextView tag=label(item.channel,15);
         tag.setBackground(shape(0xe0101524,9,0));
@@ -456,7 +462,7 @@ public class Home extends Activity {
         super.onDestroy();
     }
 
-    private LinearLayout recent;
+    private LinearLayout quick, recent;
     private void updateRecent() {
         if (recent==null) return;
         recent.removeAllViews();
@@ -479,8 +485,11 @@ public class Home extends Activity {
     @Override protected void onResume() {
         super.onResume();
         refreshFeed();
-        if (recent!=null) refreshApps.run();
-        updateRecent();
+        if (resumedOnce && recent!=null) {
+            refreshApps();
+            updateRecent();
+        }
+        resumedOnce=true;
     }
 
     private boolean open(Intent intent) {
