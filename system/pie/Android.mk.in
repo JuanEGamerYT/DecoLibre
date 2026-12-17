@@ -1,0 +1,12 @@
+LOCAL_PATH := $(call my-dir)
+include $(CLEAR_VARS)
+LOCAL_PACKAGE_NAME := DecoLibre9Home
+LOCAL_MODULE_TAGS := optional
+LOCAL_SRC_FILES := $(call all-java-files-under,src)
+LOCAL_RESOURCE_DIR := $(LOCAL_PATH)/res
+LOCAL_ASSET_DIR := $(LOCAL_PATH)/assets
+LOCAL_SDK_VERSION := 28
+LOCAL_MIN_SDK_VERSION := 21
+LOCAL_OVERRIDES_PACKAGES := TvSampleLeanbackLauncher Launcher2 Launcher3
+LOCAL_PROGUARD_ENABLED := disabled
+include $(BUILD_PACKAGE)
