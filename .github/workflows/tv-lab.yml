@@ -1,0 +1,73 @@
+name: DecoLibre TV · laboratorio ARM
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/tv-lab.yml
+      - tools/r329q_kernel.sh
+      - tools/ci_tv*.sh
+permissions:
+  contents: read
+
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    container: debian:trixie-slim
+    steps:
+      - name: Instalar compilador cruzado y dependencias
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ca-certificates curl git gcc-arm-linux-gnueabihf build-essential bc lzop file xz-utils python3
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compilar Linux ARM y verificar la cabecera
+        shell: bash
+        run: |
+          bash tools/r329q_kernel.sh --kernel > "$RUNNER_TEMP/linux.log" 2>&1 || {
+            grep -Ei 'error:|undefined reference|fatal:|failed|\*\*\*' "$RUNNER_TEMP/linux.log" | tail -30
+            tail -30 "$RUNNER_TEMP/linux.log"
+            exit 1
+          }
+          cd local/rk310
+          file out/arch/arm/boot/zImage
+          grep -F '"3.10.104"' out/include/generated/utsrelease.h
+          test "$(od -An -tx1 -j36 -N4 out/arch/arm/boot/zImage | tr -d ' ')" = 18286f01
+          mkdir dist
+          cp out/arch/arm/boot/zImage out/.config ../../tools/r329q_kernel.sh ../../boards/r329q-v8.1/LAB.md dist/
+          mv dist/.config dist/kernel.config
+          cp kernel.tar.gz dist/rockchip-original.tar.gz
+          cp kernel/COPYING dist/
+          cd dist
+          echo "Linux ARM de referencia sin Android ni DTB del equipo. No instalar. Fuentes originales y script de parches incluidos." > LEEME.txt
+          echo "$GITHUB_SHA" > commit.txt
+          sha256sum * > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          sha256sum -c SHA256SUMS
+          echo 'Kernel ARM 3.10.104 verificado por cabecera. Sin prueba de arranque.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Linux-ARM-laboratorio
+          path: local/rk310/dist/
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  tv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: bash tools/build.sh
+      - run: bash tools/ci_tv.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DecoLibre-TV-APK-y-fuentes
+          path: build/tv-lab/
+          retention-days: 7
+          if-no-files-found: error
