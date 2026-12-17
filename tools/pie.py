@@ -13,14 +13,18 @@ else:
 ROOT = aosp_tv.ROOT
 TARGET = Path("device/decolibre/pie")
 BASE = {
+    "build/make/core/envsetup.mk": "983ba0c6906986cdff6042f90af17be89cb68a3830c415fed301cd65df874987",
+    "build/make/core/config.mk": "6a3b2f8495e09313378c1a29b6069003cde07cc885e5bb2eb034982b75c268be",
     "device/google/atv/products/atv_base.mk": "99660b0dd05b0ae766a38f78abdd0841eb3801281ca77eb7ff40d0c9a517daa3",
-    "build/make/target/board/generic_arm_a/BoardConfig.mk": "91fcf09e51d25274948a7218ceb20fdffb2f1dcc09e76f829635f622176df93a",
     "build/make/target/product/go_defaults_common.mk": "2ab9c37e8891152d5cf632865e9143736852b7ffd0eeb3550dedc217a71e3248",
-    "build/make/target/board/treble_common.mk": "adc2e634b92e5812547100259950305ca89986d17ee37c720617736c3bfc0eb8",
 }
 
 
 def files():
+    yield (
+        Path("r329q_v81/BoardConfig.mk"),
+        (ROOT / "system/pie/BoardConfig.mk.in").read_bytes(),
+    )
     for name in ("AndroidProducts.mk", "Android.mk", "decolibre9_arm.mk"):
         yield Path(name), (ROOT / "system/pie" / (name + ".in")).read_bytes()
     for src, rel in aosp_tv.inputs():
