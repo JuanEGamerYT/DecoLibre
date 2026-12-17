@@ -1,0 +1,16 @@
+build/
+*.apk
+*.jks
+*.keystore
+*.img*
+*.bin
+*.ko
+*.so
+*.zip
+*.pem
+*.key
+local.properties
+__pycache__/
+*.log
+.env*
+.idea/

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "TV panorámica",
+  "title": "Para mirar",
+  "background": "#201630",
+  "accent": "#FFC580",
+  "columns": 4,
+  "tiles": [
+    {"label":"YouTube","package":"com.google.android.youtube.tv"},
+    {"label":"Netflix","package":"com.netflix.mediaclient"},
+    {"label":"Prime Video","package":"com.amazon.amazonvideo.livingroom"},
+    {"label":"Disney+","package":"com.disney.disneyplus"},
+    {"label":"Kodi","package":"org.xbmc.kodi"},
+    {"label":"VLC","package":"org.videolan.vlc"},
+    {"label":"Play Store","package":"com.android.vending"},
+    {"label":"Navegador","package":"com.android.chrome"}
+  ]
+}

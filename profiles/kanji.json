@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "Kanji simple",
+  "title": "Mi TV",
+  "background": "#101D32",
+  "accent": "#72E6C3",
+  "columns": 3,
+  "tiles": [
+    {"label":"YouTube","package":"com.google.android.youtube.tv"},
+    {"label":"Netflix","package":"com.netflix.mediaclient"},
+    {"label":"Kodi","package":"org.xbmc.kodi"},
+    {"label":"Navegador","package":"com.android.chrome"},
+    {"label":"Play Store","package":"com.android.vending"},
+    {"label":"VLC","package":"org.videolan.vlc"}
+  ]
+}

@@ -1,0 +1,20 @@
+name: Verificar y compilar
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: bash tools/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DecoLibre-debug
+          path: build/DecoLibre-debug.apk
+          if-no-files-found: error
