@@ -5,3 +5,20 @@ on fs
 
 on post-fs-data
     trigger nonencrypted
+
+# Only the locally assembled hardware ramdisk supplies these three files.
+on early-init && property:ro.boot.decolibre_wifi=ssv6256p
+    exec u:r:vendor_modprobe:s0 root root -- /vendor/bin/toybox_vendor insmod /lib/modules/ssv6x5x.ko
+
+on post-fs-data
+    mkdir /data/vendor/wifi 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa/sockets 0770 wifi wifi
+
+service wpa_supplicant /vendor/bin/hw/wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+    interface android.hardware.wifi.supplicant@1.0::ISupplicant default
+    interface android.hardware.wifi.supplicant@1.1::ISupplicant default
+    socket wpa_wlan0 dgram 660 wifi wifi
+    group system wifi inet
+    disabled
+    oneshot

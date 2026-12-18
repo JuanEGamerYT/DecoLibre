@@ -6,14 +6,13 @@
   "accent": "#FFFFFF",
   "columns": 4,
   "tiles": [
-    {"label":"Netflix","package":"com.netflix.mediaclient"},
+    {"label":"Netflix","package":"com.netflix.ninja"},
+    {"label":"Netflix móvil","package":"com.netflix.mediaclient"},
     {"label":"YouTube","package":"com.google.android.youtube.tv"},
-    {"label":"Kodi","package":"org.xbmc.kodi"},
-    {"label":"Navegador","package":"com.android.chrome"},
-    {"label":"Play Store","package":"com.android.vending"},
-    {"label":"Música","package":"com.android.music"},
-    {"label":"Gmail","package":"com.google.android.gm"},
-    {"label":"Navegador web","package":"acr.browser.barebones"},
-    {"label":"Ajustes","package":"com.android.settings"}
+    {"label":"Spotify","package":"com.spotify.tv.android"},
+    {"label":"TV Bro","package":"com.phlox.tvwebbrowser.gecko"},
+    {"label":"Prime Video","package":"com.amazon.amazonvideo.livingroom"},
+    {"label":"HBO Max","package":"com.wbd.stream"},
+    {"label":"Pluto TV","package":"tv.pluto.android"}
   ]
 }
