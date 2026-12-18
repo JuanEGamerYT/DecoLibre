@@ -178,7 +178,7 @@ public class Home extends Activity {
 
     private LinearLayout group(LinearLayout parent) {
         LinearLayout g = new LinearLayout(this);
-        g.setBackground(shape(0x52b8bfd9,40,0));
+        g.setBackgroundColor(Color.TRANSPARENT);
         g.setPadding(unit(5),unit(5),unit(5),unit(5));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2,-2);
         lp.setMargins(0,0,unit(14),0);
@@ -275,9 +275,79 @@ public class Home extends Activity {
             }).show();
     }
 
+    private FrameLayout feature;
+    private ImageView backdrop;
+    private TextView headline, source, detail;
+    private volatile Object featured;
+    private void buildFeature(){
+        feature=new FrameLayout(this);
+        backdrop=new ImageView(this);
+        backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        feature.addView(backdrop,new FrameLayout.LayoutParams(unit(728),-1,Gravity.END));
+        View shade=new View(this);
+        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[]{background,background,background,background & 0x00ffffff}));
+        feature.addView(shade,-1,-1);
+        View edges=new View(this);
+        edges.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{background,background & 0x00ffffff,background & 0x00ffffff,background}));
+        feature.addView(edges,-1,-1);
+        LinearLayout caption=new LinearLayout(this);
+        caption.setOrientation(LinearLayout.VERTICAL);
+        caption.setGravity(Gravity.CENTER_VERTICAL);
+        caption.setPadding(unit(84),0,0,0);
+        source=label("",19);
+        headline=label("",42);
+        detail=label("",20);
+        for(TextView text:new TextView[]{source,headline,detail}){
+            text.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            text.setTextColor(text==headline?Color.WHITE:0xffcac9cf);
+            caption.addView(text,-1,unit(text==headline?68:34));
+        }
+        feature.addView(caption,unit(694),-1);
+        page.addView(feature,-1,unit(224));
+        feature.setVisibility(View.GONE);
+    }
+
+    private void preview(Object id,String category,String title,String hint,android.graphics.drawable.Drawable art){
+        featured=id;
+        source.setText(category);
+        headline.setText(title);
+        detail.setText(hint);
+        backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        backdrop.setImageDrawable(art);
+        feature.setVisibility(View.VISIBLE);
+    }
+
+    private void previewApp(String pkg,String title){
+        preview(pkg,"DecoLibre",title,"OK para abrir   ·   Mantené OK para mover",null);
+        appWorker.execute(()->{
+            if(!pkg.equals(featured))return;
+            try{
+                PackageManager pm=getPackageManager();
+                Intent launch=pm.getLeanbackLaunchIntentForPackage(pkg);
+                android.graphics.drawable.Drawable banner=launch==null?null:pm.getActivityBanner(launch);
+                if(banner==null)banner=pm.getApplicationBanner(pkg);
+                boolean compact=banner==null;
+                android.graphics.drawable.Drawable art=compact?pm.getApplicationIcon(pkg):banner;
+                runOnUiThread(()->{
+                    if(pkg.equals(featured) && !isDestroyed()){
+                        backdrop.setScaleType(compact?ImageView.ScaleType.CENTER_INSIDE:ImageView.ScaleType.CENTER_CROP);
+                        backdrop.setImageDrawable(art);
+                    }
+                });
+            }catch(PackageManager.NameNotFoundException ignored){}
+        });
+    }
+
     private void appCircle(LinearLayout line,String pkg,String name,android.graphics.drawable.Drawable d) {
         FrameLayout b=card(line,104,104,name,background,()->launch(pkg));
         b.setTag(pkg);
+        View.OnFocusChangeListener focus=b.getOnFocusChangeListener();
+        b.setOnFocusChangeListener((v,on)->{
+            focus.onFocusChange(v,on);
+            if(on)previewApp(pkg,name);
+        });
         ImageView iv=new ImageView(this);
         iv.setImageDrawable(d);
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -286,6 +356,43 @@ public class Home extends Activity {
             moving=pkg;
             appsTitle.setText("Mover "+name+"   ·   ←  →   ·   OK para guardar");
             return true;
+        });
+    }
+
+    private void accountButton(LinearLayout header) {
+        ImageView account=new ImageView(this);
+        account.setContentDescription("Cuenta de Google");
+        account.setFocusable(true);
+        account.setImageResource(R.drawable.profile);
+        account.setPadding(unit(11),unit(11),unit(11),unit(11));
+        account.setBackground(shape(0xff242427,32,0));
+        account.setOnFocusChangeListener((v,on)->{
+            v.setBackground(shape(0xff242427,32,on ? Color.WHITE : 0));
+            v.setScaleX(on ? 1.1f : 1f);
+            v.setScaleY(on ? 1.1f : 1f);
+        });
+        account.setOnClickListener(v->new AlertDialog.Builder(this)
+            .setTitle("Cuenta de Google")
+            .setItems(new String[]{"Agregar cuenta","Ajustes del dispositivo"},(dialog,index)->{
+                if(index==0)open(new Intent(Settings.ACTION_ADD_ACCOUNT)
+                    .putExtra(Settings.EXTRA_ACCOUNT_TYPES,new String[]{"com.google"}));
+                else open(new Intent(Settings.ACTION_SETTINGS));
+            }).show());
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(unit(52),unit(52));
+        params.rightMargin=unit(28);
+        header.addView(account,params);
+        appWorker.execute(()->{
+            try {
+                for(android.accounts.AuthenticatorDescription auth:
+                        android.accounts.AccountManager.get(this).getAuthenticatorTypes()){
+                    if(!"com.google".equals(auth.type) || !"com.google.android.gms".equals(auth.packageName))continue;
+                    android.graphics.drawable.Drawable icon=getPackageManager().getDrawable(auth.packageName,auth.iconId,null);
+                    if(icon!=null)runOnUiThread(()->{
+                        if(!isDestroyed() && account.isAttachedToWindow())account.setImageDrawable(icon);
+                    });
+                    break;
+                }
+            } catch(RuntimeException ignored) { /* Keep the local profile icon. */ }
         });
     }
 
@@ -311,17 +418,18 @@ public class Home extends Activity {
         avatar.setBackground(shape(0xff071321,60,0));
         avatar.setClipToOutline(true);
         LinearLayout.LayoutParams badge = new LinearLayout.LayoutParams(unit(56),unit(56));
-        badge.rightMargin = unit(16);
+        badge.rightMargin = unit(12);
         header.addView(avatar,badge);
+        accountButton(header);
         LinearLayout tabs = group(header);
         nav(tabs,"Buscar",56,R.drawable.search,this::search);
-        TextView first = nav(tabs,"Página principal",207,0,() -> scroll.smoothScrollTo(0,0));
+        TextView first = nav(tabs,"Inicio",108,0,() -> scroll.smoothScrollTo(0,0));
         nav(tabs,"Apps",92,0,this::apps);
         nav(tabs,"Interfaz",112,0,this::choose);
+        header.addView(new Space(this),new LinearLayout.LayoutParams(0,1,1));
         LinearLayout controls = group(header);
         nav(controls,"Red",56,R.drawable.network,() -> open(new Intent(Settings.ACTION_WIFI_SETTINGS)));
         nav(controls,"Ajustes",56,R.drawable.settings,() -> open(new Intent(Settings.ACTION_SETTINGS)));
-        header.addView(new Space(this),new LinearLayout.LayoutParams(0,1,1));
         TextClock clock = new TextClock(this);
         clock.setFormat12Hour("HH:mm");
         clock.setFormat24Hour("HH:mm");
@@ -329,8 +437,10 @@ public class Home extends Activity {
         clock.setTextColor(Color.WHITE);
         header.addView(clock);
         String localName=prefs.getString("localName","");
-        header.addView(label("   |   "+(localName.isEmpty()?"DecoLibre":localName),24),unit(180),-2);
+        if(!localName.isEmpty())header.addView(label("  "+localName,21),unit(150),-2);
         currentProfile = p;
+        featured=null;
+        buildFeature();
         shortcuts=rail("Tus apps");
         appsTitle=(TextView)page.getChildAt(page.getChildCount()-2);
         suggestions=new LinearLayout(this);
@@ -392,6 +502,10 @@ public class Home extends Activity {
         View prev=shortcuts.getFocusedChild();
         shortcuts.removeAllViews();
         for(String pkg:order) if(icons.containsKey(pkg)) appCircle(shortcuts,pkg,labels.get(pkg),icons.get(pkg));
+        if(featured==null && shortcuts.getChildCount()>0){
+            String pkg=(String)shortcuts.getChildAt(0).getTag();
+            previewApp(pkg,labels.get(pkg));
+        }
         if(prev!=null && shortcuts.findViewWithTag(prev.getTag())!=null)
             shortcuts.findViewWithTag(prev.getTag()).requestFocus();
     }
@@ -436,8 +550,9 @@ public class Home extends Activity {
                 page=suggestions;
                 for(Map.Entry<String,List<ChannelFeed.Item>> entry:rows.entrySet()){
                     String pkg=entry.getKey();
-                    LinearLayout row=rail(pkg.equals("com.android.vending")?"Apps de Google Play":
-                        pkg.equals("com.netflix.ninja")?"Explorar en Netflix":"Explorar en YouTube");
+                    String channel=pkg.equals("com.android.vending")?"Apps de Google Play":
+                        pkg.equals("com.netflix.ninja")?"Explorar en Netflix":"Explorar en YouTube";
+                    LinearLayout row=rail(channel);
                     for(ChannelFeed.Item item:entry.getValue()){
                         FrameLayout tile=card(row,264,148,item.title,0xff202124,()->{
                             if(open(item.intent)) remember(pkg);
@@ -445,13 +560,21 @@ public class Home extends Activity {
                         ImageView picture=new ImageView(this);
                         picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
                         tile.addView(picture,-1,-1);
+                        View.OnFocusChangeListener focus=tile.getOnFocusChangeListener();
+                        tile.setOnFocusChangeListener((v,on)->{
+                            focus.onFocusChange(v,on);
+                            if(on)preview(item,channel,item.title,"OK para abrir en la aplicación",picture.getDrawable());
+                        });
                         TextView title=label(item.title,17);
                         title.setBackgroundColor(0xbb000000);
                         tile.addView(title,new FrameLayout.LayoutParams(-1,unit(42),Gravity.BOTTOM));
                         if(item.art!=null)worker.execute(()->{
                             if(token!=generation)return;
                             Bitmap bitmap=ChannelFeed.image(item.art);
-                            if(bitmap!=null)runOnUiThread(()->{if(token==generation)picture.setImageBitmap(bitmap);});
+                            if(bitmap!=null)runOnUiThread(()->{if(token==generation){
+                                picture.setImageBitmap(bitmap);
+                                if(featured==item)backdrop.setImageBitmap(bitmap);
+                            }});
                         });
                     }
                 }

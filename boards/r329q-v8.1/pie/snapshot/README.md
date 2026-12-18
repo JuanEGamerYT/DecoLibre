@@ -40,3 +40,7 @@ La propiedad ro.hardware.egl expresa una selección. Para confirmar aceleración
 Al abrir el inicio por primera vez, el asistente ofrece red, nombre visible local y una cuenta de Google opcional. Se puede omitir. El nombre pertenece a la interfaz y no crea otro usuario del sistema. Para la red y la cuenta se abren los ajustes nativos del dispositivo. El inicio no solicita contraseñas. En esta imagen de laboratorio usá una cuenta de prueba. TvProvision de AOSP sigue marcando el sistema como configurado antes de abrir HOME.
 
 El perfil de fábrica usa gris carbón `#101012`. Si Play Store publica programas de apps con enlaces de detalles en el proveedor de TV, se muestran al final. En ausencia de esos programas se ofrece abrir la tienda, siempre que esté instalada. Iniciar sesión por sí solo no garantiza que aparezcan recomendaciones.
+
+## Vista previa de TV
+
+La composición usa como referencia [Diseño para TV](https://developer.android.com/design/ui/tv?hl=es-419) y [pestañas de Material para TV](https://developer.android.com/design/ui/tv/guides/components/tabs?hl=es-419). El mando cambia la vista previa al enfocar una app o programa. Usa el banner de la actividad, el de la aplicación o su ícono, según disponibilidad. No reproduce videos automáticamente. El botón junto al logo usa el recurso del autenticador com.google de Play Services. Sin él aparece un perfil genérico. No lee cuentas ni fotos personales.
