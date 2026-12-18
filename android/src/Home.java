@@ -32,11 +32,75 @@ public class Home extends Activity {
             } catch (Exception invalid) {
                 message("Se restauró el perfil original");
             }
-            show(selected);
+            if(prefs.getBoolean("setupDone",false))show(selected);
+            else {
+                pendingProfile=selected;
+                setup(prefs.getInt("setupStep",0));
+            }
         } catch (Exception error) {
             message("No se pudo abrir la interfaz");
             finish();
         }
+    }
+
+    private JSONObject pendingProfile;
+
+    private void setup(int step) {
+        prefs.edit().putInt("setupStep",step).apply();
+        LinearLayout panel=new LinearLayout(this);
+        panel.setBackgroundColor(Color.parseColor(pendingProfile.optString("background","#101012")));
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        ImageView logo=new ImageView(this);
+        logo.setImageResource(R.drawable.deco_icon);
+        panel.addView(logo,unit(82),unit(82));
+        panel.addView(label("DecoLibre    ·    "+(step+1)+" de 3",20),-1,unit(56));
+        String[] titles={"Conectá tu televisor","Tu perfil en DecoLibre","Cuenta de Google"};
+        String[] hints={"Elegí Wi-Fi o continuá con Ethernet. También podés hacerlo después.",
+            "Este nombre solo se guarda en el inicio de este dispositivo.",
+            "Usá una cuenta de prueba. El acceso depende de Google y de este equipo."};
+        panel.addView(label(titles[step],38),-1,unit(74));
+        panel.addView(label(hints[step],21),-1,unit(60));
+        if(step==1){
+            EditText name=new EditText(this);
+            name.setText(prefs.getString("localName",""));
+            name.setHint("Nombre opcional");
+            name.setTextColor(Color.WHITE);
+            name.setHintTextColor(Color.LTGRAY);
+            name.setSingleLine();
+            name.setGravity(Gravity.CENTER);
+            name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(16)});
+            panel.addView(name,unit(410),unit(66));
+            nav(panel,"Continuar",410,0,()->{
+                prefs.edit().putString("localName",name.getText().toString().trim()).apply();
+                setup(2);
+            });
+        } else if(step==0){
+            nav(panel,"Configurar Wi-Fi",410,0,()->open(new Intent(Settings.ACTION_WIFI_SETTINGS)));
+            nav(panel,"Continuar",410,0,()->setup(1));
+        } else {
+            nav(panel,"Agregar cuenta de Google",410,0,()->open(new Intent(Settings.ACTION_ADD_ACCOUNT)
+                .putExtra(Settings.EXTRA_ACCOUNT_TYPES,new String[]{"com.google"})));
+            nav(panel,"Ir al inicio",410,0,this::finishSetup);
+        }
+        if(step>0)nav(panel,"Atrás",410,0,()->setup(step-1));
+        nav(panel,"Omitir configuración",410,0,this::finishSetup);
+        setContentView(panel);
+        panel.getChildAt(4).requestFocus();
+    }
+
+    @Override public void onBackPressed(){
+        if(pendingProfile==null){super.onBackPressed();return;}
+        int step=prefs.getInt("setupStep",0);
+        if(step>0)setup(step-1);
+    }
+
+    private void finishSetup(){
+        try {
+            show(pendingProfile);
+            pendingProfile=null;
+            prefs.edit().putBoolean("setupDone",true).remove("setupStep").apply();
+        } catch(JSONException e){message("No se pudo abrir el inicio");}
     }
 
     private JSONObject read(InputStream source) throws Exception {
@@ -212,7 +276,7 @@ public class Home extends Activity {
     }
 
     private void appCircle(LinearLayout line,String pkg,String name,android.graphics.drawable.Drawable d) {
-        FrameLayout b=card(line,104,104,name,Color.BLACK,()->launch(pkg));
+        FrameLayout b=card(line,104,104,name,background,()->launch(pkg));
         b.setTag(pkg);
         ImageView iv=new ImageView(this);
         iv.setImageDrawable(d);
@@ -229,7 +293,7 @@ public class Home extends Activity {
         background = Color.parseColor(p.getString("background"));
         accent = Color.parseColor(p.getString("accent"));
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(background);
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
@@ -264,7 +328,8 @@ public class Home extends Activity {
         clock.setTextSize(0,unit(24));
         clock.setTextColor(Color.WHITE);
         header.addView(clock);
-        header.addView(label("   |   DecoLibre",24));
+        String localName=prefs.getString("localName","");
+        header.addView(label("   |   "+(localName.isEmpty()?"DecoLibre":localName),24),unit(180),-2);
         currentProfile = p;
         shortcuts=rail("Tus apps");
         appsTitle=(TextView)page.getChildAt(page.getChildCount()-2);
@@ -371,7 +436,8 @@ public class Home extends Activity {
                 page=suggestions;
                 for(Map.Entry<String,List<ChannelFeed.Item>> entry:rows.entrySet()){
                     String pkg=entry.getKey();
-                    LinearLayout row=rail(pkg.equals("com.netflix.ninja")?"Explorar en Netflix":"Explorar en YouTube");
+                    LinearLayout row=rail(pkg.equals("com.android.vending")?"Apps de Google Play":
+                        pkg.equals("com.netflix.ninja")?"Explorar en Netflix":"Explorar en YouTube");
                     for(ChannelFeed.Item item:entry.getValue()){
                         FrameLayout tile=card(row,264,148,item.title,0xff202124,()->{
                             if(open(item.intent)) remember(pkg);
@@ -389,11 +455,10 @@ public class Home extends Activity {
                         });
                     }
                 }
-                LinearLayout more=rail("Más apps");
-                if(getPackageManager().getLeanbackLaunchIntentForPackage("com.android.vending")!=null ||
-                    getPackageManager().getLaunchIntentForPackage("com.android.vending")!=null)
-                    storeTile(more,"Google Play Store",()->launch("com.android.vending"));
-                storeTile(more,"Ver todas las apps",this::apps);
+                if(!rows.containsKey("com.android.vending") &&
+                    (getPackageManager().getLeanbackLaunchIntentForPackage("com.android.vending")!=null ||
+                    getPackageManager().getLaunchIntentForPackage("com.android.vending")!=null))
+                    storeTile(rail("Google Play"),"Explorar la tienda",()->launch("com.android.vending"));
                 page=saved;
             });
         });

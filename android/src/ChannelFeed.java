@@ -26,6 +26,7 @@ final class ChannelFeed {
         order.addAll(supported);
         if(android.os.Build.VERSION.SDK_INT<26)return rows;
         for(String pkg:order)if(supported.contains(pkg))rows.put(pkg,new ArrayList<>());
+        rows.put("com.android.vending",new ArrayList<>());
         String[] fields={"package_name","title","intent_uri","poster_art_uri"};
         try(Cursor c=resolver.query(Uri.parse("content://android.media.tv/preview_program"),fields,null,null,null)){
             if(c!=null)while(c.moveToNext()){
@@ -34,8 +35,13 @@ final class ChannelFeed {
                 if(items==null || items.size()>=8 || c.isNull(1) || c.isNull(2))continue;
                 try {
                     Uri data=Intent.parseUri(c.getString(2),Intent.URI_INTENT_SCHEME).getData();
-                    if(data==null || data.getScheme()==null ||
-                       !Arrays.asList("https","http","vnd.youtube","youtube","nflx","netflix").contains(data.getScheme()))continue;
+                    if(data==null || data.getScheme()==null)continue;
+                    if(pkg.equals("com.android.vending")){
+                        boolean market="market".equals(data.getScheme()) && "details".equals(data.getHost());
+                        boolean play="https".equals(data.getScheme()) && "play.google.com".equals(data.getHost())
+                            && "/store/apps/details".equals(data.getPath());
+                        if((!market && !play) || data.getQueryParameter("id")==null)continue;
+                    } else if(!Arrays.asList("https","http","vnd.youtube","youtube","nflx","netflix").contains(data.getScheme()))continue;
                     items.add(new Item(c.getString(1),c.getString(3),
                          new Intent(Intent.ACTION_VIEW,data).setPackage(pkg)));
                 } catch(URISyntaxException ignored){}

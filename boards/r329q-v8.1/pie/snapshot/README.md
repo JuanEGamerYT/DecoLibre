@@ -34,3 +34,9 @@ adb shell dumpsys input
 ```
 
 La propiedad ro.hardware.egl expresa una selección. Para confirmar aceleración hace falta observar el renderizador real y probar navegación, reproducción y estabilidad. Si falla, apagá y retirá la tarjeta para volver al sistema interno. Esta prueba no certifica Android, Google Play ni reproducción con DRM. Evitá usar cuentas personales en imágenes de laboratorio con claves de desarrollo.
+
+## Bienvenida de DecoLibre
+
+Al abrir el inicio por primera vez, el asistente ofrece red, nombre visible local y una cuenta de Google opcional. Se puede omitir. El nombre pertenece a la interfaz y no crea otro usuario del sistema. Para la red y la cuenta se abren los ajustes nativos del dispositivo. El inicio no solicita contraseñas. En esta imagen de laboratorio usá una cuenta de prueba. TvProvision de AOSP sigue marcando el sistema como configurado antes de abrir HOME.
+
+El perfil de fábrica usa gris carbón `#101012`. Si Play Store publica programas de apps con enlaces de detalles en el proveedor de TV, se muestran al final. En ausencia de esos programas se ofrece abrir la tienda, siempre que esté instalada. Iniciar sesión por sí solo no garantiza que aparezcan recomendaciones.
