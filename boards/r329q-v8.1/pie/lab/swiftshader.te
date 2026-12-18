@@ -1,0 +1,3 @@
+# ARM software rendering uses SwiftShader's Subzero JIT in SurfaceFlinger.
+# Only for the volatile software-rendered product. Drop when switching to Mali.
+allow surfaceflinger self:process execmem;

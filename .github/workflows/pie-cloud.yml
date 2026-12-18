@@ -6,6 +6,10 @@ on:
         description: 'Generar ramdisk y sistema de laboratorio con datos en RAM'
         type: boolean
         default: false
+      ram_only:
+        description: 'Sólo ramdisk de laboratorio para pruebas de inicio'
+        type: boolean
+        default: false
   push:
     branches: [rk9-ramdisk]
     paths: [.github/workflows/pie-cloud.yml]
@@ -22,7 +26,8 @@ jobs:
     env:
       TREE: ${{ github.workspace }}/../pie-r61
       JOBS: 4
-      DECO_RAM_LAB: ${{ (github.event_name == 'push' || inputs.ram_lab) && 'true' || 'false' }}
+      DECO_RAM_LAB: ${{ (github.event_name == 'push' || inputs.ram_lab || inputs.ram_only) && 'true' || 'false' }}
+      DECO_RAM_ONLY: ${{ (github.event_name == 'push' || inputs.ram_only) && 'true' || 'false' }}
       LC_ALL: C.UTF-8
     steps:
       - uses: actions/checkout@v6
@@ -111,8 +116,10 @@ jobs:
           set -euo pipefail
           img="$TREE/out-decolibre9/target/product/r329q_v81/system.img"
           mkdir dist
-          python3 tools/audit_system.py "$img" | tee dist/audit.json
-          zstd -T2 -3 "$img" -o dist/system-laboratorio.img.zst
+          if [[ "$DECO_RAM_ONLY" != true ]]; then
+            python3 tools/audit_system.py "$img" | tee dist/audit.json
+            zstd -T2 -3 "$img" -o dist/system-laboratorio.img.zst
+          fi
           if [[ "$DECO_RAM_LAB" == true ]]; then
             cp "$(dirname "$img")/ramdisk.img" dist/
             gzip -t dist/ramdisk.img
@@ -124,7 +131,7 @@ jobs:
           mv ../sums SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: DecoLibre9-system-laboratorio
+          name: ${{ env.DECO_RAM_ONLY == 'true' && 'DecoLibre9-ramdisk-laboratorio' || 'DecoLibre9-system-laboratorio' }}
           path: dist/
           retention-days: 1
           compression-level: 0

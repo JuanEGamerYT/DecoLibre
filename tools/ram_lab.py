@@ -81,12 +81,16 @@ def stage(tree):
     (product / "primary_audio_policy_configuration.xml").write_text(
         policy.replace('samplingRates="44100"', 'samplingRates="48000"')
     )
+    policy_dir = product / "sepolicy"
+    policy_dir.mkdir(exist_ok=True)
+    (policy_dir / "swiftshader.te").write_bytes((LAB / "swiftshader.te").read_bytes())
     board.write_text(
         board.read_text().replace(
             "TARGET_USERIMAGES_SPARSE_EXT_DISABLED := true",
             "TARGET_USERIMAGES_SPARSE_EXT_DISABLED := false",
         )
         + "\nTARGET_BOARD_HARDWARE := rk30board\nUSE_XML_AUDIO_POLICY_CONF := 1\n"
+        + "BOARD_VENDOR_SEPOLICY_DIRS += device/decolibre/pie/sepolicy\n"
     )
     mk.write_text(
         mk.read_text()

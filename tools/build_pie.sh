@@ -15,6 +15,9 @@ if [[ ${DECO_RAM_LAB:-false} == true ]]; then
     test "${RUNNER_ENVIRONMENT:-}" = github-hosted
     python3 "$repo_root/tools/ram_lab.py" "$tree"
     goals+=(ramdisk simg2img)
+    if [[ ${DECO_RAM_ONLY:-false} == true ]]; then
+        goals=(ramdisk)
+    fi
 fi
 export OUT_DIR="$tree/out-decolibre9"
 source build/envsetup.sh
@@ -23,6 +26,14 @@ lunch decolibre9_arm-user
 [[ $(get_build_var TARGET_COPY_OUT_VENDOR) == system/vendor && $(get_build_var TARGET_DEVICE) == r329q_v81 ]]
 m -j"${JOBS:-4}" "${goals[@]}"
 product=$(get_build_var PRODUCT_OUT)
+if [[ ${DECO_RAM_ONLY:-false} == true ]]; then
+    test "${DECO_RAM_LAB:-false}" = true
+    test -s "$product/root/sepolicy"
+    test -s "$product/root/verity_key"
+    test -s "$product/root/init.rk30board.rc"
+    test -s "$product/ramdisk.img"
+    exit 0
+fi
 test -s "$product/system.img"
 if [[ ${DECO_RAM_LAB:-false} == true ]]; then
     test -s "$product/ramdisk.img"
