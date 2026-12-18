@@ -1,3 +1,7 @@
 # ARM software rendering uses SwiftShader's Subzero JIT in SurfaceFlinger.
-# Only for the volatile software-rendered product. Drop when switching to Mali.
+# Only for the software-rendered product. Drop when switching to Mali.
 allow surfaceflinger self:process execmem;
+
+# The default fbdev gralloc HAL maps fb0 when allocating display buffers.
+allow hal_graphics_allocator_default graphics_device:dir search;
+allow hal_graphics_allocator_default graphics_device:chr_file { getattr open read write ioctl map };

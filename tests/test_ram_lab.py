@@ -15,10 +15,10 @@ class LabTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ram_lab.audio(b"unknown")
 
-    def test_volatile(self):
+    def test_labdata(self):
         rc = (ram_lab.LAB / "init.rk30board.rc").read_text()
-        self.assertIn("mount tmpfs tmpfs /data ", rc)
-        for word in ("/dev/block", "userdata", "format", "mount_all", "permissive"):
+        self.assertIn("mount ext4 /dev/block/by-name/dl9labdata /data ", rc)
+        for word in ("mmcblk", "userdata", "format", "mount_all", "permissive"):
             self.assertNotIn(
                 word, "\n".join(l for l in rc.splitlines() if not l.startswith("#"))
             )

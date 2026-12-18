@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       ram_lab:
-        description: 'Generar ramdisk y sistema de laboratorio con datos en RAM'
+        description: 'Generar ramdisk y sistema de laboratorio para tarjeta con datos ext4'
         type: boolean
         default: false
       ram_only:

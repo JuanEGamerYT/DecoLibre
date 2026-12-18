@@ -1,6 +1,7 @@
-# Disposable lab mode. Do not mount userdata or cache from internal storage.
+# Dedicated disposable ext4 on the test card, never factory userdata.
 on fs
-    mount tmpfs tmpfs /data nosuid nodev noatime mode=0771,uid=1000,gid=1000,size=192m
+    wait /dev/block/by-name/dl9labdata 10
+    mount ext4 /dev/block/by-name/dl9labdata /data nosuid nodev noatime
 
 on post-fs-data
     trigger nonencrypted
