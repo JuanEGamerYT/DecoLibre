@@ -44,6 +44,18 @@ jobs:
           mkdir "$TREE"
           df -h . | tee -a "$GITHUB_STEP_SUMMARY"
           test "$(df -BG --output=avail . | tail -1 | tr -dc 0-9)" -ge 65
+      - name: Preparar Python 2.7 aislado con soporte para zlib
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://www.python.org/ftp/python/2.7.18/Python-2.7.18.tar.xz -o python.tar.xz
+          echo 'b62c0e7937551d0cc02b8fd5cb0f544f9405bafc9a54d3808ed4594812edef43  python.tar.xz' | sha256sum -c -
+          tar -xf python.tar.xz
+          cd Python-2.7.18
+          ./configure --prefix="$RUNNER_TEMP/py27" --without-ensurepip > configure.log
+          make -j4 > make.log 2>&1 || { tail -60 make.log; exit 1; }
+          make install > install.log 2>&1 || { tail -60 install.log; exit 1; }
+          "$RUNNER_TEMP/py27/bin/python" -c 'import zlib, zipfile, bz2, ctypes, hashlib; print(zlib.ZLIB_VERSION)'
       - name: Inicializar Android 9 r61 y verificar el manifiesto
         run: |
           set -euo pipefail
@@ -74,7 +86,8 @@ jobs:
       - name: Compilar decolibre9_arm-user
         run: |
           set -eo pipefail
-          export PATH="$TREE/prebuilts/python/linux-x86/2.7.5/bin:$PATH"
+          export PATH="$RUNNER_TEMP/py27/bin:$PATH"
+          python -c 'import zlib; assert zlib.decompress(zlib.compress("Pie")) == "Pie"'
           export BUILD_NUMBER="DL9.$GITHUB_RUN_NUMBER"
           "$TREE/prebuilts/clang/host/linux-x86/clang-4691093/bin/clang" --version
           # Soong rewrites LANG. Limit the C locale to the legacy Flex binary.
