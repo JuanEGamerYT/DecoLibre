@@ -97,6 +97,7 @@ jobs:
           chmod +x "$lex"
           "$lex" -o"$RUNNER_TEMP/policy_scan.c" "$TREE/external/selinux/checkpolicy/policy_scan.l"
           test -s "$RUNNER_TEMP/policy_scan.c"
+          python3 tools/cloud_art.py "$TREE"
           bash tools/build_pie.sh "$TREE" 2>&1 | tee "$RUNNER_TEMP/build.log" | awk 'NR%250==0 || /FAILED:|error:|fatal:|failed to build/ {print substr($0,1,500); fflush()}'
 
       - name: Verificar y comprimir system.img
