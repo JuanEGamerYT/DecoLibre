@@ -10,14 +10,30 @@ fi
 cd "$tree"
 test -f build/envsetup.sh
 python3 "$repo_root/tools/pie.py" "$tree"
+goals=(systemimage)
+if [[ ${DECO_RAM_LAB:-false} == true ]]; then
+    test "${RUNNER_ENVIRONMENT:-}" = github-hosted
+    python3 "$repo_root/tools/ram_lab.py" "$tree"
+    goals+=(ramdisk simg2img)
+fi
 export OUT_DIR="$tree/out-decolibre9"
 source build/envsetup.sh
 lunch decolibre9_arm-user
 [[ $(get_build_var TARGET_ARCH) == arm && $(get_build_var PLATFORM_SDK_VERSION) == 28 && $(get_build_var TARGET_BUILD_VARIANT) == user ]]
 [[ $(get_build_var TARGET_COPY_OUT_VENDOR) == system/vendor && $(get_build_var TARGET_DEVICE) == r329q_v81 ]]
-m -j"${JOBS:-4}" systemimage
+m -j"${JOBS:-4}" "${goals[@]}"
 product=$(get_build_var PRODUCT_OUT)
 test -s "$product/system.img"
+if [[ ${DECO_RAM_LAB:-false} == true ]]; then
+    test -s "$product/ramdisk.img"
+    test -s "$product/root/init.rk30board.rc"
+    test -s "$product/root/verity_key"
+    test -s "$product/system/vendor/lib/hw/audio.primary.rk30board.so"
+    test -s "$product/system/vendor/lib/hw/gralloc.default.so"
+    "$OUT_DIR/host/linux-x86/bin/simg2img" "$product/system.img" "$product/system.raw"
+    mv "$product/system.img" "$product/system.sparse"
+    mv "$product/system.raw" "$product/system.img"
+fi
 test -d "$product/system/vendor" && ! test -L "$product/system/vendor" || exit 1
 test "$(stat -c %s "$product/system.img")" -le 3221225472
 test -s "$product/system/app/DecoLibre9Home/DecoLibre9Home.apk"

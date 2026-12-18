@@ -1,8 +1,13 @@
 name: Pie · system.img experimental
 on:
   workflow_dispatch:
+    inputs:
+      ram_lab:
+        description: 'Generar ramdisk y sistema de laboratorio con datos en RAM'
+        type: boolean
+        default: false
   push:
-    branches: [pie-cloud]
+    branches: [rk9-ramdisk]
     paths: [.github/workflows/pie-cloud.yml]
 permissions:
   contents: read
@@ -17,6 +22,7 @@ jobs:
     env:
       TREE: ${{ github.workspace }}/../pie-r61
       JOBS: 4
+      DECO_RAM_LAB: ${{ (github.event_name == 'push' || inputs.ram_lab) && 'true' || 'false' }}
       LC_ALL: C.UTF-8
     steps:
       - uses: actions/checkout@v6
@@ -107,6 +113,10 @@ jobs:
           mkdir dist
           python3 tools/audit_system.py "$img" | tee dist/audit.json
           zstd -T2 -3 "$img" -o dist/system-laboratorio.img.zst
+          if [[ "$DECO_RAM_LAB" == true ]]; then
+            cp "$(dirname "$img")/ramdisk.img" dist/
+            gzip -t dist/ramdisk.img
+          fi
           cp "$RUNNER_TEMP/resolved.xml" dist/
           cd dist
           echo 'Imagen parcial sin soporte de arranque validado. No flashear.' > LEEME.txt
