@@ -1,0 +1,84 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+export PATH=/bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+if ( : >/dev/console ) 2>/dev/null; then exec </dev/null >/dev/console 2>&1;fi
+mode=A
+case " $(cat /proc/cmdline) " in
+  *" dlmode=B "*) mode=B ;;
+  *" dlmode=C "*) mode=C ;;
+esac
+echo "DecoLibre DIAG $mode PID1"
+# Only a directly attached SD card bearing our marker can receive the log.
+open_card() {
+    for dev in /sys/block/mmcblk[0-9]; do
+        [ -f "$dev/device/type" ] && [ "$(cat "$dev/device/type")" = SD ] || continue
+        part=/dev/${dev##*/}p1
+        [ -b "$part" ] || continue
+        mount -t vfat -o ro,nodev,nosuid,noexec "$part" /card || continue
+        if [ "$(cat /card/DECO.ID 2>/dev/null)" = DL9-DIAG-R329Q-V1 ]; then
+            mount -t vfat -o remount,rw,nodev,nosuid,noexec "$part" /card && return 0
+        fi
+        umount /card
+    done
+    return 1
+}
+start_net() {
+    n=0
+    while [ "$n" -lt 30 ]; do
+        if ifconfig eth0 169.254.120.122 netmask 255.255.0.0 up 2>/dev/null; then
+            echo 'Ethernet 169.254.120.122'
+            return
+        fi
+        sleep 1
+        n=$((n+1))
+    done
+}
+start_net &
+n=0
+ready=no
+while [ "$n" -lt 20 ]; do
+    if open_card; then ready=yes;break;fi
+    sleep 1
+    n=$((n+1))
+done
+log=/tmp/diag
+if [ "$ready" = yes ]; then
+    log=/card/INFO-$mode.TXT
+fi
+{
+    echo "DecoLibre DIAG $mode PID1"
+    uname -r
+    echo "SD=$ready"
+    for key in /sys/block/mmcblk?/device/type /sys/class/net/eth0/carrier /sys/class/graphics/fb0/virtual_size; do
+        if [ -r "$key" ];then echo "$key $(cat "$key")";fi
+    done
+} >"$log"
+sync
+n=0
+while [ "$n" -lt 4 ];do
+    {
+        echo "uptime $(cut -d' ' -f1 /proc/uptime)"
+        for key in /sys/class/drm/card*-HDMI-*/status /sys/class/drm/card*-HDMI-*/mode /sys/class/drm/card*-HDMI-*/enabled /sys/class/net/eth0/carrier; do
+            if [ -r "$key" ];then echo "$key $(cat "$key")";fi
+        done
+        /bin/bars "$mode"
+        echo "barras=$?"
+        grep 'vop' /proc/interrupts
+    } >>"$log" 2>&1
+    sync
+    sleep 4
+    n=$((n+1))
+done
+{
+    dmesg | grep -iE 'hdmi|rockchip-vop|frame buffer|drm|fb0|mmc[0-9]:|dwmmc|stmmac|failed|panic' | grep -ivE 'serial|mac address|cid|uuid' | tail -60
+    echo "FIN DIAG $mode"
+} >>"$log"
+sync
+if [ "$ready" = yes ]; then
+    umount /card && echo 'SD desmontada'
+fi
+echo "FIN DIAG $mode"
+while :;do sleep 60;done

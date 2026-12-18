@@ -1,0 +1,10 @@
+DecoLibre Diagnóstico R329Q V8.1
+Esta prueba no instala Android. No uses la tarjeta de Multitool ni el disco de la PC.
+Arranque A predeterminado. Si hay barras de color, la franja inferior será verde.
+B usa el kernel y el árbol de Multitool con la eMMC desactivada. Franja azul.
+C combina el kernel de DecoLibre con el árbol de Multitool adaptado. Franja amarilla.
+Para B o C, copiá DECO.ID en la raíz con el nombre MODO-B.TXT o MODO-C.TXT.
+Usá un solo selector. Para A retiralos. No borres DECO.ID.
+Esperá dos minutos antes de retirar la alimentación. Sacá la SD con el equipo desenchufado.
+En Windows revisá BOOT-A.OK, LOAD-A.OK, FAIL-A.TXT e INFO-A.TXT, o sus equivalentes B y C.
+Cada archivo corresponde al último intento que logró escribir esa etapa.
