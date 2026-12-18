@@ -30,6 +30,8 @@ if [[ ${DECO_RAM_LAB:-false} == true ]]; then
     test -s "$product/root/verity_key"
     test -s "$product/system/vendor/lib/hw/audio.primary.rk30board.so"
     test -s "$product/system/vendor/lib/hw/gralloc.default.so"
+    test -s "$product/system/vendor/bin/hw/android.hardware.keymaster@4.0-service"
+    grep -Fq 'samplingRates="48000"' "$product/system/vendor/etc/primary_audio_policy_configuration.xml"
     "$OUT_DIR/host/linux-x86/bin/simg2img" "$product/system.img" "$product/system.raw"
     mv "$product/system.img" "$product/system.sparse"
     mv "$product/system.raw" "$product/system.img"

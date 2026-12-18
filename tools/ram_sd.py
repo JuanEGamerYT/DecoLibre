@@ -76,6 +76,16 @@ def ramdisk(path):
     return key
 
 
+def metadata_block(blocks):
+    # Pie appends the SHA-256 tree before its signed metadata (then FEC).
+    lab.checked(blocks > 1, "invalid data size")
+    offset = blocks
+    while blocks > 1:
+        blocks = (blocks + 127) // 128
+        offset += blocks
+    return offset
+
+
 def verity(image, key):
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.asymmetric import padding, rsa
@@ -89,7 +99,7 @@ def verity(image, key):
             "ext4",
         )
         lab.checked(0 < blocks * 4096 < SYSTEM, "verity space")
-        f.seek(blocks * 4096)
+        f.seek(metadata_block(blocks) * 4096)
         magic, version, signature, size = struct.unpack("<II256sI", f.read(268))
         lab.checked(
             magic == 0xB001B001 and version == 0 and 0 < size < 4096, "verity header"

@@ -106,7 +106,7 @@ jobs:
           python3 tools/cloud_art.py "$TREE"
           bash tools/build_pie.sh "$TREE" 2>&1 | tee "$RUNNER_TEMP/build.log" | awk 'NR%250==0 || /FAILED:|error:|fatal:|failed to build/ {print substr($0,1,500); fflush()}'
 
-      - name: Verificar y comprimir system.img
+      - name: Verificar sistema y empaquetar artefactos
         run: |
           set -euo pipefail
           img="$TREE/out-decolibre9/target/product/r329q_v81/system.img"

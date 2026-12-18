@@ -72,12 +72,21 @@ def stage(tree):
     (product / "init.rk30board.rc").write_bytes(
         (LAB / "init.rk30board.rc").read_bytes()
     )
+    policy = (
+        tree
+        / "frameworks/av/services/audiopolicy/config/primary_audio_policy_configuration.xml"
+    ).read_text()
+    if policy.count('samplingRates="44100"') != 1:
+        raise ValueError("Unexpected primary audio configuration")
+    (product / "primary_audio_policy_configuration.xml").write_text(
+        policy.replace('samplingRates="44100"', 'samplingRates="48000"')
+    )
     board.write_text(
         board.read_text().replace(
             "TARGET_USERIMAGES_SPARSE_EXT_DISABLED := true",
             "TARGET_USERIMAGES_SPARSE_EXT_DISABLED := false",
         )
-        + "\nTARGET_BOARD_HARDWARE := rk30board\n"
+        + "\nTARGET_BOARD_HARDWARE := rk30board\nUSE_XML_AUDIO_POLICY_CONF := 1\n"
     )
     mk.write_text(
         mk.read_text()
