@@ -1,8 +1,8 @@
 {
   "version": 1,
   "name": "DecoLibre",
-  "title": "Explorar en YouTube",
-  "background": "#292D43",
+  "title": "Tus apps",
+  "background": "#101012",
   "accent": "#FFFFFF",
   "columns": 4,
   "tiles": [

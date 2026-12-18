@@ -1,75 +1,85 @@
 package org.decolibre.home;
 
+import android.content.ContentResolver;
+import android.content.Intent;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.util.Xml;
-import org.xmlpull.v1.XmlPullParser;
+import android.net.Uri;
 import java.io.*;
 import java.net.*;
 import java.util.*;
 
+/** Read only recommendations actually published to Android TV by each app. */
 final class ChannelFeed {
     static final class Item {
-        final String channel, title, id;
-        final Bitmap image;
-        Item(String channel, String title, String id, Bitmap image) {
-            this.channel=channel;
-            this.title=title;
-            this.id=id;
-            this.image=image;
+        final String title, art;
+        final Intent intent;
+        Item(String title,String art,Intent intent){
+            this.title=title; this.art=art; this.intent=intent;
         }
     }
-
-    private static byte[] get(String url, int limit) throws IOException {
-        HttpURLConnection conn=(HttpURLConnection)new URL(url).openConnection();
-        conn.setConnectTimeout(5500);
-        conn.setReadTimeout(6500);
-        conn.setInstanceFollowRedirects(false);
-        conn.setRequestProperty("User-Agent","DecoLibre/0.2 (Android TV launcher)");
-        try {
-            if (conn.getResponseCode()!=200) throw new IOException("HTTP " + conn.getResponseCode());
-            try (InputStream in=conn.getInputStream();
-                 ByteArrayOutputStream out=new ByteArrayOutputStream()) {
-                byte[] buf=new byte[8192];
-                int n;
-                while ((n=in.read(buf))!=-1) {
-                    if (out.size()+n>limit) throw new IOException("Respuesta demasiado grande");
-                    out.write(buf,0,n);
-                }
-                return out.toByteArray();
+    static Map<String,List<Item>> load(ContentResolver resolver,String history){
+        Map<String,List<Item>> rows=new LinkedHashMap<>();
+        Set<String> supported=new LinkedHashSet<>(Arrays.asList("com.google.android.youtube.tv","com.netflix.ninja"));
+        Set<String> order=new LinkedHashSet<>(Arrays.asList(history.split(",")));
+        order.addAll(supported);
+        if(android.os.Build.VERSION.SDK_INT<26)return rows;
+        for(String pkg:order)if(supported.contains(pkg))rows.put(pkg,new ArrayList<>());
+        rows.put("com.android.vending",new ArrayList<>());
+        String[] fields={"package_name","title","intent_uri","poster_art_uri"};
+        try(Cursor c=resolver.query(Uri.parse("content://android.media.tv/preview_program"),fields,null,null,null)){
+            if(c!=null)while(c.moveToNext()){
+                String pkg=c.getString(0);
+                List<Item> items=rows.get(pkg);
+                if(items==null || items.size()>=8 || c.isNull(1) || c.isNull(2))continue;
+                try {
+                    Uri data=Intent.parseUri(c.getString(2),Intent.URI_INTENT_SCHEME).getData();
+                    if(data==null || data.getScheme()==null)continue;
+                    if(pkg.equals("com.android.vending")){
+                        boolean market="market".equals(data.getScheme()) && "details".equals(data.getHost());
+                        boolean play="https".equals(data.getScheme()) && "play.google.com".equals(data.getHost())
+                            && "/store/apps/details".equals(data.getPath());
+                        if((!market && !play) || data.getQueryParameter("id")==null)continue;
+                    } else if(!Arrays.asList("https","http","vnd.youtube","youtube","nflx","netflix").contains(data.getScheme()))continue;
+                    items.add(new Item(c.getString(1),c.getString(3),
+                         new Intent(Intent.ACTION_VIEW,data).setPackage(pkg)));
+                } catch(URISyntaxException ignored){}
             }
-        } finally { conn.disconnect(); }
-    }
-
-    static Item latest(String channelId) throws Exception {
-        if (!channelId.matches("UC[A-Za-z0-9_-]{22}")) throw new IOException("Canal inválido");
-        byte[] xml=get("https://www.youtube.com/feeds/videos.xml?channel_id="+channelId,1048576);
-        XmlPullParser p=Xml.newPullParser();
-        p.setFeature(XmlPullParser.FEATURE_PROCESS_DOCDECL,false);
-        p.setInput(new ByteArrayInputStream(xml),"UTF-8");
-        String channel="",title="",id="";
-        boolean entry=false;
-        for (int event=p.next();event!=XmlPullParser.END_DOCUMENT;event=p.next()) {
-            if (event==XmlPullParser.START_TAG) {
-                String name=p.getName();
-                if (name.equals("entry")) entry=true;
-                if (name.equals("title")) {
-                    if (!entry) channel=p.nextText();
-                    else if (title.isEmpty()) title=p.nextText();
-                }
-                if (entry && name.equals("videoId")) id=p.nextText();
-            } else if (event==XmlPullParser.END_TAG && p.getName().equals("entry")) break;
+        } catch(RuntimeException unavailable){
+            android.util.Log.i("DecoLibre","TV provider unavailable: "+unavailable.getClass().getSimpleName());
         }
-        if (!id.matches("[A-Za-z0-9_-]{11}") || title.isEmpty() || channel.isEmpty())
-            throw new IOException("Sin videos");
-        byte[] img=get("https://i.ytimg.com/vi/"+id+"/mqdefault.jpg",524288);
-        BitmapFactory.Options o=new BitmapFactory.Options();
-        o.inJustDecodeBounds=true;
-        BitmapFactory.decodeByteArray(img,0,img.length,o);
-        if (o.outWidth<1 || o.outHeight<1 || o.outWidth>640 || o.outHeight>480)
-            throw new IOException("Miniatura inválida");
-        Bitmap bitmap=BitmapFactory.decodeByteArray(img,0,img.length);
-        if (bitmap==null) throw new IOException("Imagen ilegible");
-        return new Item(channel,title,id,bitmap);
+        Iterator<List<Item>> it=rows.values().iterator();
+        while(it.hasNext())if(it.next().isEmpty())it.remove();
+        return rows;
+    }
+    static Bitmap image(String url){
+        HttpURLConnection conn=null;
+        try{
+            URL u=new URL(url);
+            if(!"https".equals(u.getProtocol()))return null;
+            conn=(HttpURLConnection)u.openConnection();
+            conn.setConnectTimeout(2000);
+            conn.setReadTimeout(3000);
+            conn.setInstanceFollowRedirects(false);
+            if(conn.getResponseCode()!=200)return null;
+            try(InputStream in=conn.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
+                byte[] buffer=new byte[8192];
+                for(int n;(n=in.read(buffer))!=-1;){
+                    if(out.size()+n>1048576)return null;
+                    out.write(buffer,0,n);
+                }
+                byte[] data=out.toByteArray();
+                BitmapFactory.Options opts=new BitmapFactory.Options();
+                opts.inJustDecodeBounds=true;
+                BitmapFactory.decodeByteArray(data,0,data.length,opts);
+                if(opts.outWidth<1 || opts.outHeight<1 || opts.outWidth>4096 || opts.outHeight>4096)return null;
+                opts.inJustDecodeBounds=false;
+                opts.inSampleSize=1;
+                while(Math.max(opts.outWidth,opts.outHeight)/opts.inSampleSize>520)opts.inSampleSize*=2;
+                return BitmapFactory.decodeByteArray(data,0,data.length,opts);
+            }
+        }catch(IOException|RuntimeException error){return null;}
+        finally{if(conn!=null)conn.disconnect();}
     }
 }

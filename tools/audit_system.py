@@ -131,7 +131,7 @@ def audit(image, lib=None):
         props,
         "Type: directory" in fs("stat /vendor"),
         any("Inode:" in fs("stat /" + folder + "/su") for folder in ("bin", "xbin")),
-        "Type: regular" in fs("stat /app/DecoLibre9Home/DecoLibre9Home.apk"),
+        "Type: regular" in fs("stat /app/DecoLibre9Home/DecoLibre9Home.apk") or "Type: regular" in fs("stat /priv-app/DecoLibre9Home/DecoLibre9Home.apk"),
         image.stat().st_size,
     )
     result = {"reject": flags, "boot_verified": False}
