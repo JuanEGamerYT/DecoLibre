@@ -4,9 +4,9 @@
 
 **Objetivo** · Instalar Android para TV en la memoria interna de un decodificador usando una microSD de instalación. Una vez instalado, el deco debe arrancar sin tarjeta y permitir cambiar el menú sin reinstalar Android.
 
-**Estado experimental** · Todavía no hay una imagen instalable ni una versión certificada por Google. Los artefactos de GitHub Actions incluyen aplicaciones, fuentes y kernels de laboratorio. No los grabes en una microSD. [Seguimiento del instalador](https://github.com/JuanEGamerYT/DecoLibre/issues/1).
+**Estado experimental** · Todavía no hay una imagen instalable ni una versión certificada por Google. GitHub Actions ya generó [system.img de Android 9](docs/PIE-CLOUD.md) y también permite compilar por separado aplicaciones y kernels de laboratorio. No los grabes en una microSD. [Seguimiento del instalador](https://github.com/JuanEGamerYT/DecoLibre/issues/1).
 
-[**DecoLibre 9 · Android 9 y Linux 4.4**](docs/PIE.md) · Objetivo principal para la R329Q_V8.1 con 1 GiB de RAM, ARM de 32 bits y variante user sin root añadido. [Compilar en Actions](https://github.com/JuanEGamerYT/DecoLibre/actions/workflows/decolibre9.yml).
+[**DecoLibre 9 · Android 9 y Linux 4.4**](docs/PIE.md) · Objetivo principal para la R329Q_V8.1 con 1 GiB de RAM, ARM de 32 bits y variante user sin root añadido. [Compilar system.img](https://github.com/JuanEGamerYT/DecoLibre/actions/workflows/pie-cloud.yml) · [Compilar el kernel y el inicio](https://github.com/JuanEGamerYT/DecoLibre/actions/workflows/decolibre9.yml).
 
 [Evaluar un system.img y sus dependencias](docs/AUDITORIA-PIE.md) · [Consultar la versión de Android en el televisor](info/README.md)
 
