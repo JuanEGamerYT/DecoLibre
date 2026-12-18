@@ -12,13 +12,15 @@ import tempfile
 from pathlib import Path
 
 if __package__:
-    from . import audit_system, ram_board, ram_lab
+    from . import audit_system, lab_payload, ram_board, ram_lab, tv_apps
     from . import r329q_lab as lab
 else:
     import audit_system
+    import lab_payload
     import r329q_lab as lab
     import ram_board
     import ram_lab
+    import tv_apps
 
 BOOT_SHA = "8befc53d1a170bb03d5a701fe7157b0346c495bb81f7baa9ffdc45cb77686f83"
 KEY_SHA = "5b5790b5632958cc53ad4358eec77a40f9d4ee09e338280726113d3e13759d3d"
@@ -43,7 +45,7 @@ def sha(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def ramdisk(path):
+def ramdisk(path, extras=None, apps=False):
     lab.checked(0 < path.stat().st_size <= 12 * MIB, "ramdisk size")
     with gzip.open(path) as f:
         raw = f.read(64 * MIB + 1)
@@ -70,9 +72,12 @@ def ramdisk(path):
     lab.checked(files.get("vendor") == b"/system/vendor", "vendor link")
     lab.checked(
         files.get("init.rk30board.rc")
-        == (ram_lab.LAB / "init.rk30board.rc").read_bytes(),
+        == (ram_lab.LAB / "init.rk30board.rc").read_bytes()
+        + (lab_payload.APPS_RC if apps else b""),
         "SD data mount",
     )
+    for name, expected in (extras or {}).items():
+        lab.checked(files.get(name) == (expected or b""), name)
     key = files["verity_key"]
     lab.checked(hashlib.sha256(key).hexdigest() == KEY_SHA, "AOSP development key")
     return key
@@ -184,7 +189,7 @@ def copy_at(disk, path, start):
     return expected.hexdigest()
 
 
-def build(uboot, kernel, initrd, blob, live, system):
+def build(uboot, kernel, initrd, blob, live, system, radio=None, apps=None):
     for path in (uboot, kernel, initrd, blob, system):
         lab.checked(path.is_file() and not path.is_symlink(), path.name)
     lab.checked(sha(uboot) == BOOT_SHA, "RK322x U-Boot")
@@ -197,9 +202,44 @@ def build(uboot, kernel, initrd, blob, live, system):
     print("Verity", verify_system(system, initrd))
     out = Path(tempfile.mkdtemp(prefix="ram-sd-", dir=lab.ROOT / "local"))
     print(out, flush=True)
+    config = CONFIG.replace(" rootwait", " video=HDMI-A-1:1280x720@60 rootwait")
+    additions = lab_payload.radio_files(radio, kernel) if radio else {}
+    partitions = []
+    copies = []
+    extra_size = 0
+    if radio:
+        config = config.replace(
+            " rootwait", " androidboot.decolibre_wifi=ssv6256p rootwait"
+        )
+    if apps:
+        oem = tv_apps.build(apps, tv_apps.PINS)
+        shutil.copyfile(oem.parent / "apps.json", out / "apps.json")
+        extra_size = oem.stat().st_size
+        offset = DISK_SIZE - MIB
+        partitions = [
+            "-n",
+            f"4:{offset // 512}:+{extra_size // MIB}M",
+            "-c",
+            "4:dl9apps",
+        ]
+        copies = [(oem, offset)]
+    if radio or apps:
+        private = out / "private.img"
+        lab_payload.write(
+            initrd,
+            (ram_lab.LAB / "init.rk30board.rc").read_bytes(),
+            additions,
+            bool(apps),
+            private,
+        )
+        lab.checked(
+            ramdisk(private, additions, bool(apps)) == ramdisk(initrd),
+            "clave de desarrollo",
+        )
+        initrd = private
     boot = out / "boot"
     (boot / "extlinux").mkdir(parents=True)
-    (boot / "extlinux/extlinux.conf").write_text(CONFIG)
+    (boot / "extlinux/extlinux.conf").write_text(config)
     for path, name in [
         (kernel, "zImage"),
         (initrd, "ramdisk.img"),
@@ -249,7 +289,7 @@ def build(uboot, kernel, initrd, blob, live, system):
     subprocess.run(["e2fsck", "-fn", data], check=True)
     image = out / "SD-EXPERIMENTAL.img"
     with image.open("xb") as f:
-        f.truncate(DISK_SIZE)
+        f.truncate(DISK_SIZE + extra_size)
     subprocess.run(
         [
             "sgdisk",
@@ -267,6 +307,7 @@ def build(uboot, kernel, initrd, blob, live, system):
             f"3:{DATA_START // 512}:+{DATA_MIB}M",
             "-c",
             "3:dl9labdata",
+            *partitions,
             image,
         ],
         check=True,
@@ -277,6 +318,7 @@ def build(uboot, kernel, initrd, blob, live, system):
             (fs, BOOT_START),
             (system, SYSTEM_START),
             (data, DATA_START),
+            *copies,
         ]:
             print(path.name, copy_at(f, path, start), flush=True)
         os.fsync(f.fileno())
@@ -289,5 +331,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("uboot", "kernel", "initrd", "blob", "ir", "system"):
         parser.add_argument(field, type=Path)
+    parser.add_argument(
+        "--radio", type=Path, help="Carpeta privada con módulo y firmware SSV"
+    )
+    parser.add_argument(
+        "--apps", type=Path, help="Carpetas de APK locales para la partición OEM"
+    )
     args = parser.parse_args()
-    print(build(args.uboot, args.kernel, args.initrd, args.blob, args.ir, args.system))
+    print(
+        build(
+            args.uboot,
+            args.kernel,
+            args.initrd,
+            args.blob,
+            args.ir,
+            args.system,
+            args.radio,
+            args.apps,
+        )
+    )
