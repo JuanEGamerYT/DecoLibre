@@ -1,6 +1,7 @@
 import gzip
 import hashlib
 import unittest
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -39,6 +40,18 @@ class TV(unittest.TestCase):
             self.assertEqual(ram_sd.ramdisk(path, extras, True), b"key")
             with self.assertRaises(ValueError):
                 ram_sd.ramdisk(path, extras, False)
+
+    def test_codecs(self):
+        includes = [
+            element.get("href")
+            for element in ET.parse(ram_lab.LAB / "media_codecs.xml").findall("Include")
+        ]
+        self.assertEqual(
+            includes, ["media_codecs_google_audio.xml", "media_codecs_google_video.xml"]
+        )
+        product = (ram_lab.LAB / "ram.mk").read_text()
+        for name in ["media_codecs.xml", *includes]:
+            self.assertIn(":system/vendor/etc/" + name, product)
 
     def test_radio(self):
         self.assertIn(b"hw_cap_5ghz = off", payload.WIFI_CFG)
@@ -97,11 +110,14 @@ class TV(unittest.TestCase):
                 root = Path(d)
                 with zipfile.ZipFile(root / "sample.apk", "w") as z:
                     z.writestr(member, b"x")
-                with patch.object(
-                    tv_apps,
-                    "inspect_apk",
-                    return_value=("com.netflix.ninja", 99, split),
-                ), self.assertRaises(ValueError):
+                with (
+                    patch.object(
+                        tv_apps,
+                        "inspect_apk",
+                        return_value=("com.netflix.ninja", 99, split),
+                    ),
+                    self.assertRaises(ValueError),
+                ):
                     tv_apps.stage(root, "netflix", root / "tree", tv_apps.PINS)
 
     def test_no_unrecognized_archive(self):

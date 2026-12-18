@@ -39,3 +39,9 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.ethernet.xml:system/vendor/etc/permissions/android.hardware.ethernet.xml \
     device/decolibre/pie/wpa_supplicant.conf:system/vendor/etc/wifi/wpa_supplicant.conf \
     device/decolibre/pie/110b0030_pwm.kl:system/vendor/usr/keylayout/110b0030_pwm.kl
+
+# Advertise the AOSP software codecs shipped with this product.
+PRODUCT_COPY_FILES += \
+    device/decolibre/pie/media_codecs.xml:system/vendor/etc/media_codecs.xml \
+    frameworks/av/media/libstagefright/data/media_codecs_google_audio.xml:system/vendor/etc/media_codecs_google_audio.xml \
+    frameworks/av/media/libstagefright/data/media_codecs_google_video.xml:system/vendor/etc/media_codecs_google_video.xml
