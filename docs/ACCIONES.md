@@ -13,7 +13,7 @@ El flujo usa servidores estándar con permiso de lectura. No accede a la red loc
 
 ## ¿Conviene Android 9 u 11?
 
-La generación de Android afecta la adaptación de controladores y el costo de compilación. El [servidor estándar de GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) publica 14 GB de almacenamiento y 16 GB de RAM para Linux x64 en repositorios públicos. No hay una compilación completa de AOSP demostrada en este flujo. Las cifras de [la guía de AOSP](https://source.android.com/docs/setup/start/requirements) corresponden a la versión reciente y no son mediciones de Android 9 u 11.
+La generación de Android afecta la adaptación de controladores y el costo de compilación. El [servidor estándar de GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) publica 14 GB de almacenamiento y 16 GB de RAM para Linux x64 en repositorios públicos. El [flujo dedicado a Android 9](PIE-CLOUD.md) completó systemimage en un servidor estándar con más espacio disponible que el valor de referencia. Las cifras de [la guía de AOSP](https://source.android.com/docs/setup/start/requirements) corresponden a la versión reciente y no son mediciones de Android 9 u 11.
 
 | Fuente probada o inspeccionada | Qué cambia para la R329Q_V8.1 |
 | --- | --- |

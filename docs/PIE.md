@@ -2,7 +2,7 @@
 
 El objetivo es un sistema de TV ARMv7 para la R329Q_V8.1 con RK3228A y 1 GiB de RAM. La compilación de Android selecciona **user**, sin acceso root añadido. Se utiliza la configuración de poca memoria de Android 9. El rendimiento real está pendiente de medición.
 
-**No hay una ROM instalable.** Los dos trabajos en [GitHub Actions](https://github.com/JuanEGamerYT/DecoLibre/actions/workflows/decolibre9.yml) se ejecutan en servidores estándar. Elegí Run workflow sobre main. La compilación de Android completa requiere más recursos que los asignados a estos trabajos.
+**No hay una ROM instalable.** Los dos trabajos en [GitHub Actions](https://github.com/JuanEGamerYT/DecoLibre/actions/workflows/decolibre9.yml) se ejecutan en servidores estándar. Elegí Run workflow sobre main. Para generar la imagen de sistema en otro trabajo, seguí la [guía de compilación en la nube](PIE-CLOUD.md).
 
 | Trabajo | Resultado | Alcance |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ mkdir "$AOSP" && (
 ) && bash tools/build_pie.sh "$AOSP"
 ```
 
-El script comprueba cuatro archivos de la etiqueta fijada, prepara device/decolibre/pie y selecciona decolibre9_arm-user. Pide systemimage y comprueba el tipo de compilación y la existencia del APK. El resultado esperado está bajo out-decolibre9. Aún no se ejecutó la compilación completa de AOSP. El resultado sigue siendo una imagen parcial de laboratorio. No incluye aplicaciones propietarias, certificación ni claves de producción.
+El script comprueba cuatro archivos de la etiqueta fijada, prepara device/decolibre/pie y selecciona decolibre9_arm-user. Pide systemimage y comprueba el tipo de compilación y la existencia del APK. El resultado esperado está bajo out-decolibre9. El [trabajo en Ubuntu 24.04](https://github.com/JuanEGamerYT/DecoLibre/actions/runs/50203726763) completó las 45 085 tareas del objetivo systemimage. En ese entorno también se necesitan los ajustes de las herramientas de compilación descritos en la guía de la nube. El resultado sigue siendo una imagen parcial de laboratorio. No incluye aplicaciones propietarias, certificación ni claves de producción.
 
 ## Laboratorio de hardware
 

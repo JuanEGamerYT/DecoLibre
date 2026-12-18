@@ -1,0 +1,130 @@
+name: Pie · system.img experimental
+on:
+  workflow_dispatch:
+  push:
+    branches: [pie-cloud]
+    paths: [.github/workflows/pie-cloud.yml]
+permissions:
+  contents: read
+concurrency:
+  group: pie-cloud-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  system:
+    runs-on: ubuntu-24.04
+    if: github.event.repository.visibility == 'public'
+    timeout-minutes: 355
+    env:
+      TREE: ${{ github.workspace }}/../pie-r61
+      JOBS: 4
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Preparar únicamente la máquina temporal de Actions
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          df -h .
+          free -h
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bc bison build-essential curl flex g++-multilib gperf libbz2-dev libffi-dev libreadline-dev libsqlite3-dev lib32z1-dev libelf-dev liblz4-tool libncurses-dev libssl-dev libxml2-utils lzop rsync unzip xsltproc zip zlib1g-dev
+          # Pie Clang 4691093 requires the genuine older ABI.
+          (
+            cd "$RUNNER_TEMP"
+            for pkg in libtinfo5_6.4-4_amd64.deb libncurses5_6.4-4_amd64.deb; do
+              curl -fsSL --retry 3 "https://deb.debian.org/debian/pool/main/n/ncurses/$pkg" -o "$pkg"
+            done
+            echo 'dd347f794e651039e7b4c391f86c674fed7f415b3dca6b0937beb0d470f09c1a  libtinfo5_6.4-4_amd64.deb' | sha256sum -c -
+            echo '02f4f7f52c4ce2fc4021793a931bfd85f7870554b8e4d56576d73a4ed0bdb390  libncurses5_6.4-4_amd64.deb' | sha256sum -c -
+            sudo dpkg -i libtinfo5_6.4-4_amd64.deb libncurses5_6.4-4_amd64.deb
+          )
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/hostedtoolcache /usr/share/swift /usr/local/share/powershell /usr/share/miniconda /usr/local/share/chromium
+          mkdir "$TREE"
+          df -h . | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$(df -BG --output=avail . | tail -1 | tr -dc 0-9)" -ge 65
+      - name: Preparar Python 2.7 aislado con soporte para zlib
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://www.python.org/ftp/python/2.7.18/Python-2.7.18.tar.xz -o python.tar.xz
+          echo 'b62c0e7937551d0cc02b8fd5cb0f544f9405bafc9a54d3808ed4594812edef43  python.tar.xz' | sha256sum -c -
+          tar -xf python.tar.xz
+          cd Python-2.7.18
+          ./configure --prefix="$RUNNER_TEMP/py27" --without-ensurepip > configure.log
+          make -j4 > make.log 2>&1 || { tail -60 make.log; exit 1; }
+          make install > install.log 2>&1 || { tail -60 install.log; exit 1; }
+          "$RUNNER_TEMP/py27/bin/python" -c 'import zlib, zipfile, bz2, ctypes, hashlib; print(zlib.ZLIB_VERSION)'
+      - name: Inicializar Android 9 r61 y verificar el manifiesto
+        run: |
+          set -euo pipefail
+          cd "$TREE"
+          curl --retry 3 -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$RUNNER_TEMP/repo"
+          echo "d5a78beb87231cadcab6cf40a4db7ea563db70e67a21c249c99090fed6b448a7  $RUNNER_TEMP/repo" | sha256sum -c -
+          git config --global user.name DecoLibre
+          git config --global user.email build@example.invalid
+          python3 "$RUNNER_TEMP/repo" init --no-clone-bundle --depth=1 -u https://android.googlesource.com/platform/manifest -b android-9.0.0_r61 -g default,-darwin --platform=linux </dev/null
+          mkdir -p .repo/local_manifests
+          python3 "$GITHUB_WORKSPACE/tools/cloud_projects.py" .repo/manifests/default.xml > .repo/local_manifests/cloud.xml
+          python3 "$RUNNER_TEMP/repo" list -a -p | wc -l
+      - name: Descargar fuentes para Linux sin historial
+        run: |
+          set -euo pipefail
+          cd "$TREE"
+          for attempt in 1 2 3; do
+            if python3 "$RUNNER_TEMP/repo" sync -c --no-tags --no-clone-bundle -j4; then break; fi
+            test "$attempt" -lt 3
+            sleep 45
+          done
+          python3 "$RUNNER_TEMP/repo" manifest -r -o "$RUNNER_TEMP/resolved.xml"
+          df -h .
+          # Sólo se descarta la copia de Git de esta descarga temporal.
+          test -s "$RUNNER_TEMP/resolved.xml"
+          rm -rf .repo/project-objects .repo/projects
+          df -h . | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compilar decolibre9_arm-user
+        run: |
+          set -eo pipefail
+          export PATH="$RUNNER_TEMP/py27/bin:$PATH"
+          python -c 'import zlib; assert zlib.decompress(zlib.compress("Pie")) == "Pie"'
+          export BUILD_NUMBER="DL9.$GITHUB_RUN_NUMBER"
+          "$TREE/prebuilts/clang/host/linux-x86/clang-4691093/bin/clang" --version
+          # Soong rewrites LANG. Limit the C locale to the legacy Flex binary.
+          lex="$TREE/prebuilts/misc/linux-x86/flex/flex-2.5.39"
+          mv "$lex" "$lex.real"
+          printf '%s\n' '#!/bin/sh' 'export LC_ALL=C' 'exec "$0.real" "$@"' > "$lex"
+          chmod +x "$lex"
+          "$lex" -o"$RUNNER_TEMP/policy_scan.c" "$TREE/external/selinux/checkpolicy/policy_scan.l"
+          test -s "$RUNNER_TEMP/policy_scan.c"
+          python3 tools/cloud_art.py "$TREE"
+          bash tools/build_pie.sh "$TREE" 2>&1 | tee "$RUNNER_TEMP/build.log" | awk 'NR%250==0 || /FAILED:|error:|fatal:|failed to build/ {print substr($0,1,500); fflush()}'
+
+      - name: Verificar y comprimir system.img
+        run: |
+          set -euo pipefail
+          img="$TREE/out-decolibre9/target/product/r329q_v81/system.img"
+          mkdir dist
+          python3 tools/audit_system.py "$img" | tee dist/audit.json
+          zstd -T2 -3 "$img" -o dist/system-laboratorio.img.zst
+          cp "$RUNNER_TEMP/resolved.xml" dist/
+          cd dist
+          echo 'Imagen parcial sin soporte de arranque validado. No flashear.' > LEEME.txt
+          sha256sum * > ../sums
+          mv ../sums SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DecoLibre9-system-laboratorio
+          path: dist/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - name: Medición final
+        if: always()
+        run: |
+          df -h . | tee -a "$GITHUB_STEP_SUMMARY"
+          free -h
+          if test -f "$RUNNER_TEMP/build.log"; then
+            tail -45 "$RUNNER_TEMP/build.log" | cut -c1-500
+            grep -Ei 'error:|fatal:|FAILED:|killed|no space left' "$RUNNER_TEMP/build.log" | head -40 || true
+          fi
