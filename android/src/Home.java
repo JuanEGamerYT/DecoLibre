@@ -212,7 +212,9 @@ public class Home extends Activity {
         android.net.Uri uri = android.net.Uri.parse("https://www.youtube.com/results")
             .buildUpon().appendQueryParameter("search_query",query).build();
         Intent i = new Intent(Intent.ACTION_VIEW,uri);
-        if (getPackageManager().getLaunchIntentForPackage("com.android.chrome")!=null)
+        if (getPackageManager().getLaunchIntentForPackage("com.phlox.tvwebbrowser.gecko")!=null)
+            i.setPackage("com.phlox.tvwebbrowser.gecko");
+        else if (getPackageManager().getLaunchIntentForPackage("com.android.chrome")!=null)
             i.setPackage("com.android.chrome");
         open(i);
     }
@@ -368,13 +370,18 @@ public class Home extends Activity {
         for (int i=0;i<tiles.length();i++) {
             JSONObject t=tiles.optJSONObject(i);
             String pkg=t.optString("package");
+            if (pkg.equals("com.netflix.mediaclient") &&
+                    getPackageManager().getLeanbackLaunchIntentForPackage("com.netflix.ninja")!=null) {
+                listed.add(pkg);
+                continue;
+            }
             if (listed.add(pkg)) appCircle(shortcuts,pkg,t.optString("label"));
         }
         for (ResolveInfo r : getPackageManager().queryIntentActivities(
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)) {
             String pkg = r.activityInfo.packageName;
             if (shortcuts.getChildCount()>=18) break;
-            if (pkg.equals("com.android.tv.settings") || pkg.equals("com.gmailtv.launcher")) continue;
+            if (pkg.equals("com.android.inputmethod.latin") || pkg.equals("com.android.tv.settings") || pkg.equals("com.gmailtv.launcher")) continue;
             if (!pkg.equals(getPackageName()) && listed.add(pkg))
                 appCircle(shortcuts,pkg,r.loadLabel(getPackageManager()).toString());
         }
@@ -445,7 +452,9 @@ public class Home extends Activity {
         b.addView(tag,lp);
         b.setOnClickListener(v -> {
             Intent i=new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.youtube.com/watch?v="+item.id));
-            if (getPackageManager().getLaunchIntentForPackage("com.android.chrome")!=null)
+            if (getPackageManager().getLaunchIntentForPackage("com.phlox.tvwebbrowser.gecko")!=null)
+            i.setPackage("com.phlox.tvwebbrowser.gecko");
+        else if (getPackageManager().getLaunchIntentForPackage("com.android.chrome")!=null)
                 i.setPackage("com.android.chrome");
             open(i);
         });

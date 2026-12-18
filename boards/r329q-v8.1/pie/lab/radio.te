@@ -1,0 +1,4 @@
+# The module comes from the read-only boot archive, never from Android data.
+allow vendor_modprobe rootfs:system module_load;
+allow vendor_modprobe rootfs:file r_file_perms;
+allow vendor_modprobe rootfs:dir search;

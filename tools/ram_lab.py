@@ -84,12 +84,16 @@ def stage(tree):
     policy_dir = product / "sepolicy"
     policy_dir.mkdir(exist_ok=True)
     (policy_dir / "swiftshader.te").write_bytes((LAB / "swiftshader.te").read_bytes())
+    (policy_dir / "radio.te").write_bytes((LAB / "radio.te").read_bytes())
+    for name in ("110b0030_pwm.kl", "wpa_supplicant.conf"):
+        (product / name).write_bytes((LAB / name).read_bytes())
     board.write_text(
         board.read_text().replace(
             "TARGET_USERIMAGES_SPARSE_EXT_DISABLED := true",
             "TARGET_USERIMAGES_SPARSE_EXT_DISABLED := false",
         )
         + "\nTARGET_BOARD_HARDWARE := rk30board\nUSE_XML_AUDIO_POLICY_CONF := 1\n"
+        + "BOARD_WPA_SUPPLICANT_DRIVER := NL80211\nWPA_SUPPLICANT_VERSION := VER_0_8_X\n"
         + "BOARD_VENDOR_SEPOLICY_DIRS += device/decolibre/pie/sepolicy\n"
     )
     mk.write_text(

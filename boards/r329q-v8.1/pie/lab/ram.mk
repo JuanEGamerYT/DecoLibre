@@ -30,3 +30,12 @@ PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:system/vendor/etc/r_submix_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/audio_policy_volumes.xml:system/vendor/etc/audio_policy_volumes.xml \
     frameworks/av/services/audiopolicy/config/default_volume_tables.xml:system/vendor/etc/default_volume_tables.xml
+
+# Use Pie's single-interface fallback with the mac80211 driver.
+PRODUCT_PACKAGES += toybox_vendor wificond wpa_supplicant
+PRODUCT_PROPERTY_OVERRIDES += wifi.interface=wlan0
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.wifi.xml:system/vendor/etc/permissions/android.hardware.wifi.xml \
+    frameworks/native/data/etc/android.hardware.ethernet.xml:system/vendor/etc/permissions/android.hardware.ethernet.xml \
+    device/decolibre/pie/wpa_supplicant.conf:system/vendor/etc/wifi/wpa_supplicant.conf \
+    device/decolibre/pie/110b0030_pwm.kl:system/vendor/usr/keylayout/110b0030_pwm.kl
