@@ -50,3 +50,35 @@ La carpeta de radio contiene ssv6x5x.ko y ssv6x5x-sw.bin. La prueba acepta exclu
 La prueba de HDMI solicita 1280 × 720 a 60 Hz. La salida de audio usa PCM estéreo de 16 bits a 48 kHz. El receptor PWM3 utiliza los perfiles de infrarrojos del DTB y el mapa 110b0030_pwm.kl. La tecla de ratón específica del fabricante no está implementada en Android estándar. Una prueba virtual de teclado no comprueba el receptor físico.
 
 El sistema original tiene que respaldarse antes de ensayar con la placa. No se debe escribir esta imagen en el almacenamiento interno.
+
+## Pruebas sin Google Play
+
+Se ensayaron los instaladores sobre la base anterior de DecoLibre 9 en QEMU ARM, con cuatro núcleos Cortex-A7 virtuales, 1 GiB de RAM, gráficos por software, Ethernet virtual e Internet validado por Android. Se usó un iniciador de pruebas temporal en una copia de la partición de aplicaciones. No se incluye en la imagen. Se repitieron las tres últimas pruebas con más tiempo de espera.
+
+| Aplicación | Versión | Última pantalla o fallo observado |
+| --- | --- | --- |
+| YouTube TV | 8.07.301 | Cierre por NullPointerException al crear MainActivity. La fila de recomendaciones de DecoLibre cargó por separado. |
+| Netflix TV | 11.0.1, compilación 19770 | [Error de conexión -100](https://help.netflix.com/es/node/39901) con datos nuevos. |
+| Spotify | 9.2.8.2972 | Pantalla de inicio de sesión. |
+| Prime Video | 6.24.15 | Portadas y opción de identificación. |
+| HBO Max | 22.2.0.77 | Preferencias de cookies. |
+| Pluto TV | 17.0.7 | Indicador de carga. En la repetición dejó de responder y Android cerró HomeActivity. |
+| TV Bro Gecko | 3.2.0 | Al abrir YouTube por URL aparecieron cuadros de carga sin videos. |
+
+El registro señaló la ausencia de Play Store para varias aplicaciones. También hubo presión de memoria y cierres de procesos en segundo plano. El ensayo no permite atribuir un fallo a la certificación, aislar el efecto de los servicios de Google o predecir el rendimiento del hardware. No se usaron cuentas ni se verificó reproducción. Repetir en el equipo físico con permiso del titular, registrando por separado inicio, catálogo, reproducción sostenida, audio y navegación con el mando. No publicar datos de acceso, códigos de vinculación ni identificadores del equipo.
+
+### Diagnóstico de la primera imagen con las siete apps
+
+Al arrancar el disco completo con el ramdisk de laboratorio y el kernel virtual, el menú mostró las siete aplicaciones y respondió a las flechas. YouTube TV permitió entrar como invitado y buscar videos de NASA. El reproductor devolvió un error de formato al abrir «2026 Total Solar Eclipse». Spotify mostró la opción de iniciar sesión y Netflix volvió a mostrar -100.
+
+Se repitió la prueba en una copia con una aplicación de diagnóstico. MediaCodecList devolvió cero tipos de decodificación, aunque estaban presentes las bibliotecas de software. Por ello el producto ahora incluye media_codecs.xml y las listas de audio y video de AOSP en /vendor/etc. La aplicación opcional Información del deco 1.1 consulta H.264, HEVC, VP9, AV1, AAC y Opus mediante las API públicas de Android. Solo muestra los formatos anunciados. Que un formato aparezca no garantiza reproducción fluida.
+
+En Netflix TV 11.0.1, el estado interno -100 corresponde a DRM_FAILURE_CDM. El manejo de errores de Widevine puede emitirlo al intentar abrir una sesión de descifrado. En el ensayo, MediaDrm.isCryptoSchemeSupported devolvió false para Widevine y ClearKey. Al crear MediaDrm hubo una UnsupportedSchemeException y DrmHal informó que no encontraba proveedores. La biblioteca ClearKey en disco por sí sola no habilita el servicio. Se puede revisar el flujo en [DrmHal.cpp de Android 9](https://android.googlesource.com/platform/frameworks/av/+/android-9.0.0_r61/drm/libmediadrm/DrmHal.cpp). No se capturó la excepción interna exacta de Netflix. Esta prueba demuestra una dependencia ausente en el sistema de laboratorio.
+
+La integración de Widevine requiere un proveedor compatible y aprovisionamiento legítimo para el dispositivo. La detección previa de L3 en Android 7 de fábrica no asegura que se pueda usar en Android 9. Instalar Play Store o cambiar de versión del cliente no proporciona el módulo. No incluir claves, datos de aprovisionamiento ni archivos privados del fabricante en el repositorio.
+
+### Segunda compilación y reproducción
+
+En la [compilación con los XML de códecs](https://github.com/JuanEGamerYT/DecoLibre/actions/runs/50344127059) se verificaron el arranque de Android, las siete aplicaciones visibles y la navegación por teclado en el disco local. Se observó un bloqueo del lanzador durante el inicio en frío de QEMU. Se recuperó al esperar y volver a Inicio. YouTube TV permitió buscar como invitado. Tanto «2026 Total Solar Eclipse» de NASA como «Me at the zoo» devolvieron un error de formato al intentar reproducirlos.
+
+En una copia de prueba con una aplicación de diagnóstico, MediaCodecList anunció 16 tipos, entre ellos H.264, HEVC, VP9, AAC y Opus. MediaDrm siguió sin ofrecer Widevine. MediaExtractor y MediaCodec procesaron una muestra MP4 local de un segundo en memoria. El decodificador H.264 entregó los 12 cuadros a 320 × 180. El de AAC no entregó bloques en esa prueba. La detección de tipos, la decodificación en memoria y la presentación de video y audio por HDMI son comprobaciones distintas.
