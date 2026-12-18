@@ -25,7 +25,9 @@ KEY_SHA = "5b5790b5632958cc53ad4358eec77a40f9d4ee09e338280726113d3e13759d3d"
 MIB = 1 << 20
 SYSTEM = 3072 * MIB
 BOOT_START, SYSTEM_START = 16 * MIB, 112 * MIB
-DISK_SIZE = SYSTEM_START + SYSTEM + MIB
+DATA_START = SYSTEM_START + SYSTEM
+DATA_MIB = 768
+DISK_SIZE = DATA_START + (DATA_MIB + 1) * MIB
 CONFIG = """default decolibre
 timeout 10
 label decolibre
@@ -69,7 +71,7 @@ def ramdisk(path):
     lab.checked(
         files.get("init.rk30board.rc")
         == (ram_lab.LAB / "init.rk30board.rc").read_bytes(),
-        "volatile data",
+        "SD data mount",
     )
     key = files["verity_key"]
     lab.checked(hashlib.sha256(key).hexdigest() == KEY_SHA, "AOSP development key")
@@ -223,6 +225,28 @@ def build(uboot, kernel, initrd, blob, live, system):
         check=True,
     )
     subprocess.run(["e2fsck", "-fn", fs], check=True)
+    data = out / "labdata.ext4"
+    # Keep the feature set compatible with Linux 4.4 and reserve no root blocks.
+    subprocess.run(
+        [
+            "mke2fs",
+            "-q",
+            "-t",
+            "ext4",
+            "-b",
+            "4096",
+            "-m",
+            "0",
+            "-O",
+            "none,has_journal,extent,uninit_bg,dir_index,filetype,flex_bg,sparse_super,large_file,ext_attr,extra_isize",
+            "-L",
+            "dl9labdata",
+            data,
+            f"{DATA_MIB}M",
+        ],
+        check=True,
+    )
+    subprocess.run(["e2fsck", "-fn", data], check=True)
     image = out / "SD-EXPERIMENTAL.img"
     with image.open("xb") as f:
         f.truncate(DISK_SIZE)
@@ -239,12 +263,21 @@ def build(uboot, kernel, initrd, blob, live, system):
             "2:229376:+3072M",
             "-c",
             "2:system",
+            "-n",
+            f"3:{DATA_START // 512}:+{DATA_MIB}M",
+            "-c",
+            "3:dl9labdata",
             image,
         ],
         check=True,
     )
     with image.open("r+b") as f:
-        for path, start in [(uboot, 32768), (fs, BOOT_START), (system, SYSTEM_START)]:
+        for path, start in [
+            (uboot, 32768),
+            (fs, BOOT_START),
+            (system, SYSTEM_START),
+            (data, DATA_START),
+        ]:
             print(path.name, copy_at(f, path, start), flush=True)
         os.fsync(f.fileno())
     subprocess.run(["sgdisk", "-v", image], check=True)

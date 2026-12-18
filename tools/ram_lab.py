@@ -1,4 +1,4 @@
-"""Stage a separate volatile-data product in an ephemeral AOSP checkout."""
+"""Stage a separate SD lab product in an ephemeral AOSP checkout."""
 
 import hashlib
 import sys

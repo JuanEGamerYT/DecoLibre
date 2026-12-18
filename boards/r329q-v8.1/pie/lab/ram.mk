@@ -1,4 +1,4 @@
-# Disposable Android 9 TV product. Development verity keys only.
+# SD-based Android 9 TV product. Development verity keys only.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/verity.mk)
 PRODUCT_SYSTEM_VERITY_PARTITION := /dev/block/by-name/system
 PRODUCT_COPY_FILES += device/decolibre/pie/init.rk30board.rc:root/init.rk30board.rc
