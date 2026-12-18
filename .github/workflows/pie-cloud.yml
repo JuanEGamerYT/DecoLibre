@@ -29,7 +29,7 @@ jobs:
           df -h .
           free -h
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends bc bison build-essential curl flex g++-multilib gperf lib32z1-dev libelf-dev liblz4-tool libncurses-dev libssl-dev libxml2-utils lzop rsync unzip xsltproc zip zlib1g-dev
+          sudo apt-get install -y --no-install-recommends bc bison build-essential curl flex g++-multilib gperf libbz2-dev libffi-dev libreadline-dev libsqlite3-dev lib32z1-dev libelf-dev liblz4-tool libncurses-dev libssl-dev libxml2-utils lzop rsync unzip xsltproc zip zlib1g-dev
           # Pie Clang 4691093 requires the genuine older ABI.
           (
             cd "$RUNNER_TEMP"
