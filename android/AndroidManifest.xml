@@ -1,6 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.decolibre.home" android:versionCode="5" android:versionName="0.2.0-alpha">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.decolibre.home" android:versionCode="6" android:versionName="0.1-SNAPSHOT">
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA"/>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
     <uses-feature android:name="android.software.leanback" android:required="false"/>
     <queries>

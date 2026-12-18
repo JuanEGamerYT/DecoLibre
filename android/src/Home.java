@@ -17,13 +17,11 @@ public class Home extends Activity {
     private final List<JSONObject> presets = new ArrayList<>();
     private SharedPreferences prefs;
     private int accent, background;
-    private boolean intro;
     private boolean resumedOnce;
     private LinearLayout page;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        intro = state == null;
         prefs = getSharedPreferences("ui", MODE_PRIVATE);
         try {
             for (String file : getAssets().list("profiles"))
@@ -194,29 +192,12 @@ public class Home extends Activity {
         return b;
     }
 
-    private void art(LinearLayout row,int width,int image,String name,Runnable action) {
-        FrameLayout b = card(row,width,row==quick ? 94 : width*9/16,name,0xff1b2946,action);
-        ImageView poster = new ImageView(this);
-        poster.setImageResource(image);
-        poster.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        b.addView(poster,-1,-1);
-        TextView t = label(name,24);
-        t.setGravity(row==quick ? Gravity.CENTER : Gravity.BOTTOM|Gravity.START);
-        if (row!=quick) t.setPadding(unit(19),0,unit(12),unit(14));
-        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                row==quick ? new int[]{0x6008172a,0xa5051123} : new int[]{0,0x05000000,0xcc020714}));
-        b.addView(t,-1,-1);
-    }
-
     private void web(String query) {
-        android.net.Uri uri = android.net.Uri.parse("https://www.youtube.com/results")
-            .buildUpon().appendQueryParameter("search_query",query).build();
-        Intent i = new Intent(Intent.ACTION_VIEW,uri);
-        if (getPackageManager().getLaunchIntentForPackage("com.phlox.tvwebbrowser.gecko")!=null)
-            i.setPackage("com.phlox.tvwebbrowser.gecko");
-        else if (getPackageManager().getLaunchIntentForPackage("com.android.chrome")!=null)
-            i.setPackage("com.android.chrome");
-        open(i);
+        Intent i=new Intent(Intent.ACTION_SEARCH).setPackage("com.google.android.youtube.tv");
+        i.putExtra("query",query);
+        if (i.resolveActivity(getPackageManager())!=null) open(i);
+        else open(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.youtube.com/results")
+            .buildUpon().appendQueryParameter("search_query",query).build()));
     }
 
     private void search() {
@@ -230,36 +211,25 @@ public class Home extends Activity {
             }).show();
     }
 
-    private void appCircle(LinearLayout line,String pkg,String name) {
-        PackageManager pm = getPackageManager();
-        try {
-            android.graphics.drawable.Drawable d = pm.getApplicationIcon(pkg);
-            int bg = pkg.equals("com.netflix.mediaclient") ? Color.BLACK :
-                    pkg.equals("org.xbmc.kodi") ? 0xff193644 : 0xfff3f5fa;
-            FrameLayout b = card(line,94,94,name,bg,() -> launch(pkg));
-            ImageView iv = new ImageView(this);
-            iv.setImageDrawable(d);
-            int size = unit(68);
-            b.addView(iv,new FrameLayout.LayoutParams(size,size,Gravity.CENTER));
-            if (pkg.equals("com.google.android.youtube.tv"))
-                b.setOnLongClickListener(v -> {web("videos populares"); return true;});
-        } catch (PackageManager.NameNotFoundException ignored) {}
+    private void appCircle(LinearLayout line,String pkg,String name,android.graphics.drawable.Drawable d) {
+        FrameLayout b=card(line,104,104,name,Color.BLACK,()->launch(pkg));
+        b.setTag(pkg);
+        ImageView iv=new ImageView(this);
+        iv.setImageDrawable(d);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        b.addView(iv,new FrameLayout.LayoutParams(-1,-1));
+        b.setOnLongClickListener(v->{
+            moving=pkg;
+            appsTitle.setText("Mover "+name+"   ·   ←  →   ·   OK para guardar");
+            return true;
+        });
     }
 
     private void show(JSONObject p) throws JSONException {
         background = Color.parseColor(p.getString("background"));
         accent = Color.parseColor(p.getString("accent"));
         FrameLayout root = new FrameLayout(this);
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{0xff374c61,background,0xff201f35}));
-        View glow = new View(this);
-        GradientDrawable mist = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{0x99825072,0x00342447});
-        mist.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        mist.setGradientCenter(.83f,.16f);
-        mist.setGradientRadius(unit(810));
-        glow.setBackground(mist);
-        root.addView(glow,-1,-1);
+        root.setBackgroundColor(Color.BLACK);
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
@@ -296,209 +266,161 @@ public class Home extends Activity {
         header.addView(clock);
         header.addView(label("   |   DecoLibre",24));
         currentProfile = p;
-        cards.clear();
-        LinearLayout topics = rail(p.getString("title"));
-        int width = 1070 / p.getInt("columns");
-        art(topics,width,R.drawable.andes,"Patagonia",() -> web("Patagonia argentina 4K"));
-        art(topics,width,R.drawable.space,"Universo",() -> web("documentales del universo español"));
-        art(topics,width,R.drawable.beats,"Música lo-fi",() -> web("lofi radio"));
-        art(topics,width,R.drawable.sea,"Océanos",() -> web("océanos documentales español"));
-        art(topics,width,R.drawable.city,"Ciudades",() -> web("ciudades del mundo 4k"));
-        art(topics,width,R.drawable.wild,"Naturaleza",() -> web("naturaleza 4k relajante"));
-        int pos=0;
-        for (int i=0;i<CHANNELS.length;i++) {
-            String key=CHANNELS[i];
-            if (!prefs.getBoolean(key,i<4)) continue;
-            FrameLayout tile=(FrameLayout)topics.getChildAt(pos++);
-            cards.put(key,tile);
-            if (cached.containsKey(key)) updateTile(tile,cached.get(key));
-        }
-        page.addView(new Space(this),-1,unit(14));
-        shortcuts = rail("Tus apps");
+        shortcuts=rail("Tus apps");
         appsTitle=(TextView)page.getChildAt(page.getChildCount()-2);
-        refreshApps();
-        page.addView(new Space(this),-1,unit(15));
-        quick = rail("Accesos rápidos");
-        art(quick,267,R.drawable.city,"Aplicaciones",this::apps);
-        art(quick,267,R.drawable.wild,"Personalizar",this::choose);
-        art(quick,267,R.drawable.sea,"Wi-Fi",() -> open(new Intent(Settings.ACTION_WIFI_SETTINGS)));
-        art(quick,267,R.drawable.space,"Ajustes",() -> open(new Intent(Settings.ACTION_SETTINGS)));
-        recent = new LinearLayout(this);
-        recent.setOrientation(LinearLayout.VERTICAL);
-        page.addView(recent,-1,-2);
-        updateRecent();
+        suggestions=new LinearLayout(this);
+        suggestions.setOrientation(LinearLayout.VERTICAL);
+        page.addView(suggestions,-1,-2);
         setContentView(root);
         first.requestFocus();
-        if (intro) {
-            intro = false;
-            FrameLayout cover = new FrameLayout(this);
-            cover.setBackgroundColor(Color.BLACK);
-            ImageView logo = new ImageView(this);
-            logo.setImageResource(R.drawable.wordmark);
-            cover.addView(logo,new FrameLayout.LayoutParams(unit(520),unit(108),Gravity.CENTER));
-            root.addView(cover,-1,-1);
-            cover.setClickable(true);
-            logo.setAlpha(0f);
-            logo.animate().alpha(1f).setDuration(350);
-            cover.animate().alpha(0f).setStartDelay(1350).setDuration(350)
-                .withEndAction(() -> root.removeView(cover));
-        }
+        refreshApps();
+        refreshFeed();
     }
-
-    private static final String[] CHANNELS = {
-        "UCQ1GpKa15ulyoQuxz7H4rng", "UCbdSYaPD-lr1kW27UJuk8Pw",
-        "UC52hytXteCKmuOzMViTK8_w", "UCLA_DiR1FfKNvjuUpBHmylQ",
-        "UCiaePeoCqpU8hBHiNrgkzrA"
-    };
-    private static final String[] NAMES = {"DW Documental","QuantumFracture","CdeCiencia","NASA","El Doce"};
-    private final android.os.Handler timer = new android.os.Handler();
-    private final java.util.concurrent.ExecutorService worker =
-        java.util.concurrent.Executors.newFixedThreadPool(2);
-    private final Map<String,ChannelFeed.Item> cached = new HashMap<>();
-    private final Map<String,FrameLayout> cards = new LinkedHashMap<>();
-    private final Runnable refresh = this::refreshFeed;
-    private long lastSync;
     private JSONObject currentProfile;
     private TextView appsTitle;
-    private LinearLayout shortcuts;
+    private LinearLayout shortcuts,suggestions;
+    private String moving;
+    private volatile int generation;
+    private final java.util.concurrent.ExecutorService worker=java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    private final java.util.concurrent.ExecutorService appWorker=java.util.concurrent.Executors.newSingleThreadExecutor();
+    private volatile int appGeneration;
+
     private void refreshApps() {
-        if (shortcuts == null) return;
-        int index = shortcuts.indexOfChild(shortcuts.getFocusedChild());
-        shortcuts.removeAllViews();
-        Set<String> listed = new HashSet<>();
-        JSONArray tiles=currentProfile.optJSONArray("tiles");
-        for (int i=0;i<tiles.length();i++) {
-            JSONObject t=tiles.optJSONObject(i);
-            String pkg=t.optString("package");
-            if (pkg.equals("com.netflix.mediaclient") &&
-                    getPackageManager().getLeanbackLaunchIntentForPackage("com.netflix.ninja")!=null) {
-                listed.add(pkg);
-                continue;
+        final int token=++appGeneration;
+        final JSONArray tiles=currentProfile.optJSONArray("tiles");
+        appWorker.execute(()->loadApps(token,tiles));
+    }
+
+    private void loadApps(int token,JSONArray tiles) {
+        PackageManager pm=getPackageManager();
+        Map<String,String> labels=new LinkedHashMap<>();
+
+        for(int i=0;i<tiles.length();i++){
+            JSONObject tile=tiles.optJSONObject(i);
+            String pkg=tile.optString("package");
+            if(pm.getLeanbackLaunchIntentForPackage(pkg)!=null || pm.getLaunchIntentForPackage(pkg)!=null)
+                labels.put(pkg,tile.optString("label"));
+        }
+        for(String category:new String[]{Intent.CATEGORY_LEANBACK_LAUNCHER,Intent.CATEGORY_LAUNCHER})
+            for(ResolveInfo r:pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(category),0)){
+                String pkg=r.activityInfo.packageName;
+                if(!pkg.equals(getPackageName()) && !pkg.equals("com.android.tv.settings") &&
+                    !pkg.equals("com.android.inputmethod.latin") && !labels.containsKey(pkg))
+                    labels.put(pkg,r.loadLabel(pm).toString());
             }
-            if (listed.add(pkg)) appCircle(shortcuts,pkg,t.optString("label"));
+        Map<String,android.graphics.drawable.Drawable> icons=new LinkedHashMap<>();
+        for(String pkg:labels.keySet()){
+            if(token!=appGeneration)return;
+            try { icons.put(pkg,pm.getApplicationIcon(pkg)); }
+            catch(PackageManager.NameNotFoundException ignored) {}
         }
-        for (ResolveInfo r : getPackageManager().queryIntentActivities(
-                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)) {
-            String pkg = r.activityInfo.packageName;
-            if (shortcuts.getChildCount()>=18) break;
-            if (pkg.equals("com.android.inputmethod.latin") || pkg.equals("com.android.tv.settings") || pkg.equals("com.gmailtv.launcher")) continue;
-            if (!pkg.equals(getPackageName()) && listed.add(pkg))
-                appCircle(shortcuts,pkg,r.loadLabel(getPackageManager()).toString());
-        }
-        if (index>=0 && index<shortcuts.getChildCount()) shortcuts.getChildAt(index).requestFocus();
-    }
-
-    private void channelOptions() {
-        boolean[] selected=new boolean[CHANNELS.length];
-        for (int i=0;i<selected.length;i++) selected[i]=prefs.getBoolean(CHANNELS[i],i<4);
-        new AlertDialog.Builder(this).setTitle("Canales públicos de YouTube")
-            .setMultiChoiceItems(NAMES,selected,(dlg,i,on) -> selected[i]=on)
-            .setNegativeButton("Cancelar",null)
-            .setPositiveButton("Guardar",(dlg,i) -> {
-                SharedPreferences.Editor edit=prefs.edit();
-                for(int j=0;j<selected.length;j++) edit.putBoolean(CHANNELS[j],selected[j]);
-                edit.apply();
-                lastSync=0;
-                apply(currentProfile);
-                refreshFeed();
-            }).show();
-    }
-
-    private void refreshFeed() {
-        timer.removeCallbacks(refresh);
-        long now=android.os.SystemClock.elapsedRealtime();
-        long delay=30*60*1000L;
-        if (lastSync==0 || now-lastSync>=delay) {
-            lastSync=now;
-            for (String key:cards.keySet()) {
-                worker.execute(() -> {
-                    try {
-                        ChannelFeed.Item item=ChannelFeed.latest(key);
-                        runOnUiThread(() -> {
-                            if (isDestroyed()) return;
-                            cached.put(key,item);
-                            FrameLayout b=cards.get(key);
-                            if (b!=null) updateTile(b,item);
-                        });
-                    } catch (Exception e) {
-                        android.util.Log.w("DecoLibre","Canal sin actualizar: "+e.getClass().getSimpleName());
-                    }
-                });
-            }
-        }
-        timer.postDelayed(refresh,Math.max(1000,delay-(now-lastSync)));
-    }
-
-    private void updateTile(FrameLayout b,ChannelFeed.Item item) {
-        b.removeAllViews();
-        b.setContentDescription(item.channel+" · "+item.title);
-        ImageView img=new ImageView(this);
-        img.setImageBitmap(item.image);
-        img.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        b.addView(img,-1,-1);
-        TextView title=label(item.title,18);
-        title.setSingleLine(false);
-        title.setMaxLines(2);
-        title.setPadding(unit(12),unit(28),unit(12),unit(10));
-        title.setGravity(Gravity.START|Gravity.BOTTOM);
-        title.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{0,0xd9050712,0xff050712}));
-        b.addView(title,new FrameLayout.LayoutParams(-1,unit(88),Gravity.BOTTOM));
-        TextView tag=label(item.channel,15);
-        tag.setBackground(shape(0xe0101524,9,0));
-        tag.setPadding(unit(9),unit(3),unit(9),unit(3));
-        FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-2,-2);
-        lp.setMargins(unit(10),unit(10),unit(10),0);
-        b.addView(tag,lp);
-        b.setOnClickListener(v -> {
-            Intent i=new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.youtube.com/watch?v="+item.id));
-            if (getPackageManager().getLaunchIntentForPackage("com.phlox.tvwebbrowser.gecko")!=null)
-            i.setPackage("com.phlox.tvwebbrowser.gecko");
-        else if (getPackageManager().getLaunchIntentForPackage("com.android.chrome")!=null)
-                i.setPackage("com.android.chrome");
-            open(i);
+        runOnUiThread(()->{
+            if(token==appGeneration && !isDestroyed() && moving==null) renderApps(labels,icons);
         });
     }
 
-    @Override protected void onPause() {
-        timer.removeCallbacks(refresh);
-        super.onPause();
+    private void renderApps(Map<String,String> labels,Map<String,android.graphics.drawable.Drawable> icons){
+        java.util.LinkedHashSet<String> order=new java.util.LinkedHashSet<>(
+            Arrays.asList(prefs.getString("order","").split(",")));
+        order.addAll(labels.keySet());
+        View prev=shortcuts.getFocusedChild();
+        shortcuts.removeAllViews();
+        for(String pkg:order) if(icons.containsKey(pkg)) appCircle(shortcuts,pkg,labels.get(pkg),icons.get(pkg));
+        if(prev!=null && shortcuts.findViewWithTag(prev.getTag())!=null)
+            shortcuts.findViewWithTag(prev.getTag()).requestFocus();
     }
 
-    @Override protected void onDestroy() {
-        timer.removeCallbacksAndMessages(null);
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if(moving==null) return super.dispatchKeyEvent(e);
+        int k=e.getKeyCode();
+        if(e.getAction()!=KeyEvent.ACTION_DOWN) return true;
+        View v=shortcuts.findViewWithTag(moving);
+        int i=shortcuts.indexOfChild(v);
+        if(k==KeyEvent.KEYCODE_DPAD_LEFT || k==KeyEvent.KEYCODE_DPAD_RIGHT) {
+            int j=i+(k==KeyEvent.KEYCODE_DPAD_LEFT?-1:1);
+            if(i>=0 && j>=0 && j<shortcuts.getChildCount()){
+                shortcuts.removeView(v);
+                shortcuts.addView(v,j);
+                v.requestFocus();
+                appsTitle.setText("Mover   ·   ←  →   ·   OK para guardar");
+            }
+        } else if(k==KeyEvent.KEYCODE_ENTER || k==KeyEvent.KEYCODE_DPAD_CENTER ||
+                  k==KeyEvent.KEYCODE_BACK || k==KeyEvent.KEYCODE_ESCAPE){
+            moving=null;
+            if(k==KeyEvent.KEYCODE_BACK || k==KeyEvent.KEYCODE_ESCAPE) refreshApps();
+            else {
+                List<String> ids=new ArrayList<>();
+                for(int a=0;a<shortcuts.getChildCount();a++) ids.add((String)shortcuts.getChildAt(a).getTag());
+                prefs.edit().putString("order",android.text.TextUtils.join(",",ids)).apply();
+            }
+            appsTitle.setText("Tus apps");
+        }
+        return true;
+    }
+
+    private void refreshFeed(){
+        final int token=++generation;
+        final String history=prefs.getString("last","");
+        worker.execute(()->{
+            Map<String,List<ChannelFeed.Item>> rows=ChannelFeed.load(getContentResolver(),history);
+            runOnUiThread(()->{
+                if(token!=generation || isDestroyed())return;
+                suggestions.removeAllViews();
+                LinearLayout saved=page;
+                page=suggestions;
+                for(Map.Entry<String,List<ChannelFeed.Item>> entry:rows.entrySet()){
+                    String pkg=entry.getKey();
+                    LinearLayout row=rail(pkg.equals("com.netflix.ninja")?"Explorar en Netflix":"Explorar en YouTube");
+                    for(ChannelFeed.Item item:entry.getValue()){
+                        FrameLayout tile=card(row,264,148,item.title,0xff202124,()->{
+                            if(open(item.intent)) remember(pkg);
+                        });
+                        ImageView picture=new ImageView(this);
+                        picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                        tile.addView(picture,-1,-1);
+                        TextView title=label(item.title,17);
+                        title.setBackgroundColor(0xbb000000);
+                        tile.addView(title,new FrameLayout.LayoutParams(-1,unit(42),Gravity.BOTTOM));
+                        if(item.art!=null)worker.execute(()->{
+                            if(token!=generation)return;
+                            Bitmap bitmap=ChannelFeed.image(item.art);
+                            if(bitmap!=null)runOnUiThread(()->{if(token==generation)picture.setImageBitmap(bitmap);});
+                        });
+                    }
+                }
+                LinearLayout more=rail("Más apps");
+                if(getPackageManager().getLeanbackLaunchIntentForPackage("com.android.vending")!=null ||
+                    getPackageManager().getLaunchIntentForPackage("com.android.vending")!=null)
+                    storeTile(more,"Google Play Store",()->launch("com.android.vending"));
+                storeTile(more,"Ver todas las apps",this::apps);
+                page=saved;
+            });
+        });
+    }
+
+    private void storeTile(LinearLayout row,String text,Runnable action){
+        FrameLayout tile=card(row,252,76,text,0xff242427,action);
+        tile.addView(label(text,20),-1,-1);
+    }
+    @Override protected void onResume(){
+        super.onResume();
+        if(resumedOnce && shortcuts!=null){refreshApps();refreshFeed();}
+        resumedOnce=true;
+    }
+    @Override protected void onDestroy(){
+        generation++;
+        appGeneration++;
+        appWorker.shutdownNow();
         worker.shutdownNow();
         super.onDestroy();
     }
-
-    private LinearLayout quick, recent;
-    private void updateRecent() {
-        if (recent==null) return;
-        recent.removeAllViews();
-        String last=prefs.getString("last","");
-        if (last.isEmpty()) return;
-        LinearLayout saved=page;
-        page=recent;
-        LinearLayout line=rail("Volver a abrir");
-        for (String pkg:last.split(",")) {
-            try {
-                PackageManager pm=getPackageManager();
-                String name=pm.getApplicationLabel(pm.getApplicationInfo(pkg,0)).toString();
-                FrameLayout item=card(line,250,88,name,0xff253750,() -> launch(pkg));
-                item.addView(label(name,21),-1,-1);
-            } catch (PackageManager.NameNotFoundException ignored) {}
-        }
-        page=saved;
-    }
-
-    @Override protected void onResume() {
-        super.onResume();
-        refreshFeed();
-        if (resumedOnce && recent!=null) {
-            refreshApps();
-            updateRecent();
-        }
-        resumedOnce=true;
+    private void remember(String pkg){
+        List<String> ids=new ArrayList<>();
+        ids.add(pkg);
+        for(String id:prefs.getString("last","").split(","))
+            if(!id.isEmpty() && !id.equals(pkg) && ids.size()<12)ids.add(id);
+        prefs.edit().putString("last",android.text.TextUtils.join(",",ids)).apply();
     }
 
     private boolean open(Intent intent) {
@@ -519,7 +441,7 @@ public class Home extends Activity {
             List<String> ids = new ArrayList<>();
             ids.add(pkg);
             for (String id:prefs.getString("last","").split(","))
-                if (!id.isEmpty() && !id.equals(pkg) && ids.size()<6) ids.add(id);
+                if (!id.isEmpty() && !id.equals(pkg) && ids.size()<12) ids.add(id);
             prefs.edit().putString("last",android.text.TextUtils.join(",",ids)).apply();
         }
     }
@@ -548,18 +470,15 @@ public class Home extends Activity {
     }
 
     private void choose() {
-        String[] items = new String[presets.size()+3];
-        for (int i=0; i<presets.size(); i++) items[i] = presets.get(i).optString("name");
-        items[presets.size()+1] = "Canales de YouTube";
-        items[presets.size()+2] = "Borrar apps recientes";
-        items[presets.size()] = "Importar JSON desde archivo";
+        String[] items = new String[presets.size()+2];
+        for (int i=0;i<presets.size();i++) items[i]=presets.get(i).optString("name");
+        items[presets.size()]="Importar JSON desde archivo";
+        items[presets.size()+1]="Restablecer orden de apps";
         new AlertDialog.Builder(this).setTitle("Interfaz").setItems(items,(d,i) -> {
             if (i < presets.size()) apply(presets.get(i));
-            else if (i==presets.size()+1) channelOptions();
-            else if (i==presets.size()+2) {
-                prefs.edit().remove("last").apply();
-                updateRecent();
-                message("Se borraron las apps recientes de DecoLibre");
+            else if (i==presets.size()+1) {
+                prefs.edit().remove("order").apply();
+                refreshApps();
             }
             else try {
                 startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
