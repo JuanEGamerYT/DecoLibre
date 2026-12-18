@@ -1,8 +1,17 @@
 name: Pie · system.img experimental
 on:
   workflow_dispatch:
+    inputs:
+      ram_lab:
+        description: 'Generar ramdisk y sistema de laboratorio para tarjeta con datos ext4'
+        type: boolean
+        default: false
+      ram_only:
+        description: 'Sólo ramdisk de laboratorio para pruebas de inicio'
+        type: boolean
+        default: false
   push:
-    branches: [pie-cloud]
+    branches: [rk9-ramdisk]
     paths: [.github/workflows/pie-cloud.yml]
 permissions:
   contents: read
@@ -17,6 +26,8 @@ jobs:
     env:
       TREE: ${{ github.workspace }}/../pie-r61
       JOBS: 4
+      DECO_RAM_LAB: ${{ (github.event_name == 'push' || inputs.ram_lab || inputs.ram_only) && 'true' || 'false' }}
+      DECO_RAM_ONLY: ${{ (github.event_name == 'push' || inputs.ram_only) && 'true' || 'false' }}
       LC_ALL: C.UTF-8
     steps:
       - uses: actions/checkout@v6
@@ -100,13 +111,19 @@ jobs:
           python3 tools/cloud_art.py "$TREE"
           bash tools/build_pie.sh "$TREE" 2>&1 | tee "$RUNNER_TEMP/build.log" | awk 'NR%250==0 || /FAILED:|error:|fatal:|failed to build/ {print substr($0,1,500); fflush()}'
 
-      - name: Verificar y comprimir system.img
+      - name: Verificar sistema y empaquetar artefactos
         run: |
           set -euo pipefail
           img="$TREE/out-decolibre9/target/product/r329q_v81/system.img"
           mkdir dist
-          python3 tools/audit_system.py "$img" | tee dist/audit.json
-          zstd -T2 -3 "$img" -o dist/system-laboratorio.img.zst
+          if [[ "$DECO_RAM_ONLY" != true ]]; then
+            python3 tools/audit_system.py "$img" | tee dist/audit.json
+            zstd -T2 -3 "$img" -o dist/system-laboratorio.img.zst
+          fi
+          if [[ "$DECO_RAM_LAB" == true ]]; then
+            cp "$(dirname "$img")/ramdisk.img" dist/
+            gzip -t dist/ramdisk.img
+          fi
           cp "$RUNNER_TEMP/resolved.xml" dist/
           cd dist
           echo 'Imagen parcial sin soporte de arranque validado. No flashear.' > LEEME.txt
@@ -114,7 +131,7 @@ jobs:
           mv ../sums SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: DecoLibre9-system-laboratorio
+          name: ${{ env.DECO_RAM_ONLY == 'true' && 'DecoLibre9-ramdisk-laboratorio' || 'DecoLibre9-system-laboratorio' }}
           path: dist/
           retention-days: 1
           compression-level: 0

@@ -1,0 +1,7 @@
+# Dedicated disposable ext4 on the test card, never factory userdata.
+on fs
+    wait /dev/block/by-name/dl9labdata 10
+    mount ext4 /dev/block/by-name/dl9labdata /data nosuid nodev noatime
+
+on post-fs-data
+    trigger nonencrypted

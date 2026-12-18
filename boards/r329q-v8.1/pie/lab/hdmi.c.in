@@ -1,0 +1,32 @@
+/* Stereo PCM for the simple-audio-card named by the RK3229 4.4 device tree. */
+static struct pcm *open_hdmi(void) {
+    struct pcm_config cfg = {
+        .channels = 2, .rate = 48000, .format = PCM_FORMAT_S16_LE,
+        .period_size = 480, .period_count = 4,
+    };
+    for (unsigned int i = 0; i < 8; ++i) {
+        struct mixer *m = mixer_open(i);
+        if (!m) continue;
+        const char *name = mixer_get_name(m);
+        int match = name && (!strcmp(name, "rockchip,hdmi") || !strcmp(name, "RK-HDMI-I2S"));
+        mixer_close(m);
+        if (!match) continue;
+        struct pcm *p = pcm_open(i, 0, PCM_OUT, &cfg);
+        if (p && pcm_is_ready(p)) return p;
+        if (p) pcm_close(p);
+    }
+    return NULL;
+}
+
+static ssize_t out_write(struct audio_stream_out *stream, const void *buffer, size_t bytes) {
+    struct stub_stream_out *out = (struct stub_stream_out *)stream;
+    if (!bytes) return 0;
+    if (bytes % 4 || bytes > INT32_MAX) return -EINVAL;
+    if (!out->hdmi) out->hdmi = open_hdmi();
+    if (!out->hdmi || pcm_write(out->hdmi, buffer, bytes) != 0) {
+        out_standby(&stream->common);
+        usleep((uint64_t)bytes * 1000000 / (48000 * 4));
+        return -EIO;
+    }
+    return (ssize_t)bytes;
+}
