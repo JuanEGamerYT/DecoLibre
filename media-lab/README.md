@@ -85,3 +85,9 @@ En la R329Q V8.1 de referencia, el diagnóstico D detectó el transmisor de 200a
 - `unknown` indica que falta una revisión inequívoca. Repetir con el registro completo del arranque.
 
 Una lista Mali vacía indica que falta una respuesta legible. Aunque el controlador acepte la API 900, confirmar el renderizador con EGL y verificar la imagen en la placa. El emulador puede imprimir que se cargó el controlador sin tener una GPU Mali.
+
+### Aplicaciones que dejan de responder
+
+Para revisar un informe ANR de Android 9 y una traza de hilos obtenidos en el laboratorio, usá `python3 tools/app_stalls.py informe.txt.gz trace_01`. Conservá los archivos originales en privado. La herramienta admite texto o gzip y limita cada entrada a 4 MiB descomprimidos. Contrastá el PID y la hora de cada traza con el informe antes de asociarlos.
+
+El resumen indica el tipo de espera, la CPU total y el consumo por proceso. En sistemas multinúcleo el valor de un proceso puede superar 100 %. Los campos ausentes quedan en null. Los indicadores de RenderProxy, SwiftShader y compilación corresponden al instante de captura. Para distinguir saturación gráfica de presión de memoria, contrastá esas muestras con los registros del kernel, las estadísticas de memoria y pruebas repetidas de la misma aplicación. Un error de servicio posterior al arranque requiere un diagnóstico separado.
