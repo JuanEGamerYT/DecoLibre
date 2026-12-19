@@ -73,3 +73,15 @@ Para el APK se necesita Python 3 y x265 con Main 10. El generador valida con ffp
 En Pie r61, [HWC2OnFbAdapter](https://android.googlesource.com/platform/hardware/interfaces/+/android-9.0.0_r61/graphics/composer/2.1/utils/hwc2onfbadapter/HWC2OnFbAdapter.cpp) devuelve cero tipos HDR. Para ofrecer HDR10 se requiere una ruta de presentación que conserve la precisión y envíe los metadatos al conector. El perfil de referencia mantiene SDR.
 
 Con el archivo de fuentes verificado y Android NDK en ANDROID_NDK_HOME, ejecutar `bash media-lab/build-mpp.sh local/mpp.tar.gz`. Se requiere CMake, Ninja y readelf. Las bibliotecas de prueba en `local/mpp-arm` se mantienen separadas de la ROM. La prueba del detector exige RKVDEC, HEVC y la capacidad de 10 bits en la tabla de MPP. No demuestra que el bloque del chip acepte una muestra concreta.
+
+### Transmisor HDMI y Mali en los registros de la placa
+
+Ejecutá `python3 tools/display_log.py /ruta/INFO-D.TXT` con el registro de un solo arranque. También admite un registro que incluya los mensajes DLMedia del compositor o de la utilidad nativa. Mantené el registro original en privado. El informe solo incluye revisiones, la respuesta del controlador a la consulta de API y números de error.
+
+En la R329Q V8.1 de referencia, el diagnóstico D detectó el transmisor de 200a0000.hdmi en revisión 2.01a. La versión corresponde al núcleo del transmisor Synopsys y se expresa en hexadecimal. El código de Rockchip 4.4 en `drivers/gpu/drm/bridge/synopsys/dw-hdmi.c`, función `hdmi_config_hdr_infoframe`, omite el envío de metadatos para revisiones anteriores a 0x211a. El VOP rk322x declara salida de 10 bits, pero esta revisión del transmisor queda por debajo del mínimo. Mantener SDR en esa ruta.
+
+- `blocked` indica que el controlador omite los metadatos HDR por la revisión detectada.
+- `revision_only` indica que pasa ese control. Siguen pendientes la decodificación, la composición de 10 bits, los metadatos y la validación HDMI.
+- `unknown` indica que falta una revisión inequívoca. Repetir con el registro completo del arranque.
+
+Una lista Mali vacía indica que falta una respuesta legible. Aunque el controlador acepte la API 900, confirmar el renderizador con EGL y verificar la imagen en la placa. El emulador puede imprimir que se cargó el controlador sin tener una GPU Mali.
