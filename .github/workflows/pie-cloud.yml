@@ -2,6 +2,10 @@ name: Pie · system.img experimental
 on:
   workflow_dispatch:
     inputs:
+      media_lab:
+        description: 'Aurora 0.3 con HDMI, CEC, ClearKey y trazas del compositor. Incompatible con ram_only.'
+        type: boolean
+        default: false
       ram_lab:
         description: 'Generar ramdisk y sistema de laboratorio para tarjeta con datos ext4'
         type: boolean
@@ -26,7 +30,8 @@ jobs:
     env:
       TREE: ${{ github.workspace }}/../pie-r61
       JOBS: 4
-      DECO_RAM_LAB: ${{ (github.event_name == 'push' || inputs.ram_lab || inputs.ram_only) && 'true' || 'false' }}
+      DECO_MEDIA_LAB: ${{ inputs.media_lab && 'true' || 'false' }}
+      DECO_RAM_LAB: ${{ (github.event_name == 'push' || inputs.media_lab || inputs.ram_lab || inputs.ram_only) && 'true' || 'false' }}
       DECO_RAM_ONLY: ${{ (github.event_name == 'push' || inputs.ram_only) && 'true' || 'false' }}
       LC_ALL: C.UTF-8
     steps:

@@ -1,0 +1,16 @@
+cc_binary {
+    name: "dlhdmi",
+    vendor: true,
+    srcs: ["display.c"],
+    shared_libs: ["libdrm"],
+    init_rc: ["dlhdmi.rc"],
+}
+
+cc_library_shared {
+    name: "hdmi_cec.rk30board",
+    relative_install_path: "hw",
+    vendor: true,
+    srcs: ["cec.c"],
+    header_libs: ["libhardware_headers"],
+    cflags: ["-Wno-unused-parameter"],
+}

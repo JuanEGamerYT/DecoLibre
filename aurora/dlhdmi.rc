@@ -1,0 +1,5 @@
+service vendor.dlhdmi /vendor/bin/dlhdmi
+    class main
+    user system
+    group graphics
+    socket dlhdmi stream 0600 system system

@@ -11,9 +11,18 @@ cd "$tree"
 test -f build/envsetup.sh
 python3 "$repo_root/tools/pie.py" "$tree"
 goals=(systemimage)
+if [[ ${DECO_MEDIA_LAB:-false} == true ]]; then
+    test "${DECO_RAM_LAB:-false}" = true
+    test "${DECO_RAM_ONLY:-false}" != true
+fi
 if [[ ${DECO_RAM_LAB:-false} == true ]]; then
     test "${RUNNER_ENVIRONMENT:-}" = github-hosted
     python3 "$repo_root/tools/ram_lab.py" "$tree"
+    if [[ ${DECO_MEDIA_LAB:-false} == true ]]; then
+        python3 "$repo_root/tools/media_lab.py" "$tree"
+        python3 "$repo_root/tools/aurora.py" "$tree"
+        bash "$repo_root/aurora/test.sh" "$tree"
+    fi
     goals+=(ramdisk simg2img)
     if [[ ${DECO_RAM_ONLY:-false} == true ]]; then
         goals=(ramdisk)
@@ -42,6 +51,21 @@ if [[ ${DECO_RAM_LAB:-false} == true ]]; then
     test -s "$product/system/vendor/lib/hw/audio.primary.rk30board.so"
     test -s "$product/system/vendor/lib/hw/gralloc.default.so"
     test -s "$product/system/vendor/bin/hw/android.hardware.keymaster@4.0-service"
+    if [[ ${DECO_MEDIA_LAB:-false} == true ]]; then
+        vendor="$product/system/vendor"
+        test -s "$vendor/bin/dlhdmi"
+        test -s "$vendor/etc/init/dlhdmi.rc"
+        test -s "$vendor/bin/hw/android.hardware.tv.cec@1.0-service"
+        test -s "$vendor/lib/hw/hdmi_cec.rk30board.so"
+        test -s "$vendor/lib/hw/android.hardware.tv.cec@1.0-impl.so"
+        test -s "$product/root/ueventd.rk30board.rc"
+        test -s "$product/system/priv-app/TvSettings/TvSettings.apk"
+        test -s "$vendor/bin/hw/android.hardware.drm@1.0-service"
+        test -s "$vendor/etc/init/android.hardware.drm@1.0-service.rc"
+        test -s "$vendor/lib/hw/android.hardware.drm@1.0-impl.so"
+        test -s "$vendor/lib/mediadrm/libdrmclearkeyplugin.so"
+        grep -aFq 'DLMedia framebuffer' "$vendor/lib/hw/android.hardware.graphics.composer@2.1-impl.so"
+    fi
     grep -Fq 'samplingRates="48000"' "$product/system/vendor/etc/primary_audio_policy_configuration.xml"
     "$OUT_DIR/host/linux-x86/bin/simg2img" "$product/system.img" "$product/system.raw"
     mv "$product/system.img" "$product/system.sparse"
