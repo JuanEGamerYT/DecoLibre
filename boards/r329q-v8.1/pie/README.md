@@ -1,4 +1,6 @@
-# Fuentes Rockchip para pruebas de Pie
+# Controladores Rockchip para Android 9
+
+[DecoLibre](../../../README.md) · Estas instrucciones preparan fuentes para desarrolladores. Conservá el material de cada placa en una carpeta independiente.
 
 Experimento aislado para R329Q_V8.1 con Mali-400. Se fijaron seis revisiones de la rama khadas-edge-pie de Khadas. El [compositor](https://github.com/khadas/android_hardware_rockchip_hwcomposer/blob/d19336e4764fdfdaa2bc7946c4f1521668b80191/Android.mk) contempla rk322x y atv. Revisar licencias individuales antes de redistribuir. Los hashes fijan las descargas observadas, no certifican su procedencia.
 
