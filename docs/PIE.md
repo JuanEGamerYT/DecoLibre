@@ -1,4 +1,6 @@
-# DecoLibre 9 · Android 9 y Linux 4.4
+# Android 9 para la R329Q V8.1
+
+[DecoLibre](../README.md) · Empezá por el [flujo de compilación](PIE-CLOUD.md). Los resultados históricos de esta página describen componentes separados.
 
 El objetivo es un sistema de TV ARMv7 para la R329Q_V8.1 con RK3228A y 1 GiB de RAM. La compilación de Android selecciona **user**, sin acceso root añadido. Se utiliza la configuración de poca memoria de Android 9. El rendimiento real está pendiente de medición.
 
@@ -59,8 +61,13 @@ El DTB experimental elimina el montaje de /dev/block/by-name/vendor de la refere
 
 Antes de publicar una ROM se deben comprobar recuperación, dos arranques sin tarjeta, persistencia, HDMI, mando, red, audio y decodificación. El acceso a servicios de video requiere ensayos independientes. Android 9 y esta rama del kernel son antiguos. No uses cuentas personales durante las pruebas de laboratorio.
 
+<details>
+<summary>Historial de pruebas y resultados técnicos</summary>
+
 ## Evidencia local de la primera compilación
 
 Se generó zImage 4.4.194 en la Raspberry Pi y en Actions con la misma configuración de kernel. Esta habilita zRAM y el controlador de baja memoria. Falta decidir el tamaño de zRAM y medir el uso de memoria. Los registros incluyen avisos del enlazador sobre segmentos RWX y símbolos comunes que requieren revisión. El APK de API 28 pasó la comprobación de firma. Se verificó el contenido de las fuentes del producto contra la copia local.
 
 El módulo ssv6x5x.ko se recompiló contra el kernel local terminado. Coincidieron los CRC de las 220 dependencias y de module_layout. Este resultado depende de la configuración concreta del kernel y no comprueba la carga, la conectividad ni la suspensión. El módulo y las tablas originales del mando permanecen fuera del repositorio.
+
+</details>

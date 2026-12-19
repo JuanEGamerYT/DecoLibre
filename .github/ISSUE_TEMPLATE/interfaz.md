@@ -1,9 +1,13 @@
 ---
-name: Interfaz
-about: Informar un fallo del menú o proponer un perfil
+name: Pantalla de inicio
+about: Informar un problema con el menú o proponer un perfil
 title: "[Interfaz] "
 ---
-## Versión, resolución y perfil
-## Secuencia de teclas para reproducirlo
-## Resultado esperado y observado
-## Ejemplo mínimo sin datos personales
+## Equipo y versión
+Indicá versión de DecoLibre, perfil, resolución y tipo de control.
+
+## Cómo reproducirlo
+Enumerá las teclas que usaste y qué esperabas ver.
+
+## Qué ocurrió
+Adjuntá un ejemplo mínimo. Ocultá cuentas, direcciones de red y códigos QR.

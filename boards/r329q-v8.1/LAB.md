@@ -1,4 +1,6 @@
-# Pruebas de compatibilidad para R329Q_V8.1
+# Laboratorio de compatibilidad de la R329Q
+
+[DecoLibre](../../README.md) · Consultá primero la [ficha de hardware](README.md). Separá las observaciones del sistema de fábrica de los ensayos de Aurora.
 
 Usamos la rama antigua de [Rockchip Linux](https://github.com/rockchip-linux/kernel/tree/6c04d006ae881944d32c19e68b992d0bd5ab4fde) para investigar los módulos de Android 7.1.2 que dependen de Linux 3.10.104. Es una base de comparación con fallos de seguridad pendientes. Ninguna salida de este laboratorio sirve para instalar Android ni para recuperar el equipo. Mantené los resultados en local/ fuera de Git.
 
