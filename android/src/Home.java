@@ -381,6 +381,11 @@ public class Home extends Activity {
         LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(unit(52),unit(52));
         params.rightMargin=unit(28);
         header.addView(account,params);
+        pendingAccount=account;
+    }
+
+    private ImageView pendingAccount;
+    private void loadAccount(ImageView account) {
         appWorker.execute(()->{
             try {
                 for(android.accounts.AuthenticatorDescription auth:
@@ -449,7 +454,6 @@ public class Home extends Activity {
         setContentView(root);
         first.requestFocus();
         refreshApps();
-        refreshFeed();
     }
     private JSONObject currentProfile;
     private TextView appsTitle;
@@ -461,13 +465,30 @@ public class Home extends Activity {
     private final java.util.concurrent.ExecutorService appWorker=java.util.concurrent.Executors.newSingleThreadExecutor();
     private volatile int appGeneration;
 
+    private final android.os.Handler deferred = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable loadExtras = () -> {
+        if(isDestroyed() || isFinishing() || shortcuts==null)return;
+        if(pendingAccount!=null){
+            loadAccount(pendingAccount);
+            pendingAccount=null;
+        }
+        refreshFeed();
+    };
+
+    private void cancelExtras(){
+        deferred.removeCallbacks(loadExtras);
+        generation++;
+    }
+
     private void refreshApps() {
+        cancelExtras();
         final int token=++appGeneration;
         final JSONArray tiles=currentProfile.optJSONArray("tiles");
         appWorker.execute(()->loadApps(token,tiles));
     }
 
     private void loadApps(int token,JSONArray tiles) {
+        if(token!=appGeneration)return;
         PackageManager pm=getPackageManager();
         Map<String,String> labels=new LinkedHashMap<>();
 
@@ -491,7 +512,9 @@ public class Home extends Activity {
             catch(PackageManager.NameNotFoundException ignored) {}
         }
         runOnUiThread(()->{
-            if(token==appGeneration && !isDestroyed() && moving==null) renderApps(labels,icons);
+            if(token!=appGeneration || isDestroyed() || isFinishing())return;
+            if(moving==null)renderApps(labels,icons);
+            deferred.postDelayed(loadExtras,1500);
         });
     }
 
@@ -542,6 +565,8 @@ public class Home extends Activity {
         final int token=++generation;
         final String history=prefs.getString("last","");
         worker.execute(()->{
+            if(token!=generation)return;
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
             Map<String,List<ChannelFeed.Item>> rows=ChannelFeed.load(getContentResolver(),history);
             runOnUiThread(()->{
                 if(token!=generation || isDestroyed())return;
@@ -593,11 +618,16 @@ public class Home extends Activity {
     }
     @Override protected void onResume(){
         super.onResume();
-        if(resumedOnce && shortcuts!=null){refreshApps();refreshFeed();}
+        if(resumedOnce && shortcuts!=null)refreshApps();
         resumedOnce=true;
     }
+    @Override protected void onPause(){
+        cancelExtras();
+        appGeneration++;
+        super.onPause();
+    }
     @Override protected void onDestroy(){
-        generation++;
+        cancelExtras();
         appGeneration++;
         appWorker.shutdownNow();
         worker.shutdownNow();

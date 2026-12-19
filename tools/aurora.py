@@ -29,6 +29,13 @@ PREF = """
             display.setOrder(2);
             display.setIntent(new Intent(getContext(), AuroraDisplay.class));
             getPreferenceScreen().addPreference(display);
+            Preference memory = new Preference(getPreferenceManager().getContext());
+            memory.setKey("decolibre_memory");
+            memory.setTitle("Memoria");
+            memory.setSummary("RAM disponible y tamaño de zRAM");
+            memory.setOrder(3);
+            memory.setIntent(new Intent(getContext(), AuroraMemory.class));
+            getPreferenceScreen().addPreference(memory);
         }"""
 WAKE = """
         if ((reason == HdmiControlService.INITIATED_BY_BOOT_UP
@@ -55,7 +62,9 @@ def stage(tree):
         (AUDIO, HDMI_LOOKUP, HDMI_GUARD),
         (TV / "AndroidManifest.xml", "</application>",
          '    <activity android:name=".AuroraDisplay" android:exported="false" '
-         'android:screenOrientation="landscape" android:label="Pantalla y HDMI" />\n    </application>'),
+         'android:screenOrientation="landscape" android:label="Pantalla y HDMI" />'
+         '<activity android:name=".AuroraMemory" android:exported="false" '
+         'android:screenOrientation="landscape" android:label="Memoria" />\n    </application>'),
         (JAVA / "MainFragment.java", "setPreferencesFromResource(R.xml.main_prefs, null);", PREF),
         (PLAYBACK, "startQueuedActions();", WAKE),
     ]
@@ -67,14 +76,15 @@ def stage(tree):
         edits[rel] = text.replace(anchor, change if anchor == "</application>" else anchor + change)
     policy = product / "sepolicy"
     if any(p.exists() for p in (dest, policy / "file_contexts", policy / "aurora.te",
-                                tree / JAVA / "AuroraDisplay.java")):
+                                tree / JAVA / "AuroraDisplay.java", tree / JAVA / "AuroraMemory.java")):
         raise ValueError("Se requiere un árbol de trabajo limpio")
     dest.mkdir()
-    for name in ("Android.bp", "display.c", "cec.c", "preview.h", "edid.h", "dlhdmi.rc", "ueventd.rk30board.rc"):
+    for name in ("Android.bp", "display.c", "cec.c", "preview.h", "edid.h", "memory.rc", "fstab.dl256", "fstab.dl512", "dlhdmi.rc", "ueventd.rk30board.rc"):
         shutil.copyfile(SRC / name, dest / name)
     for name in ("file_contexts", "aurora.te"):
         shutil.copyfile(SRC / name, policy / name)
     shutil.copyfile(SRC / "AuroraDisplay.java", tree / JAVA / "AuroraDisplay.java")
+    shutil.copyfile(SRC / "AuroraMemory.java", tree / JAVA / "AuroraMemory.java")
     for rel, text in edits.items():
         (tree / rel).write_text(text)
     mk.write_text(mk.read_text() + "\n" + (SRC / "aurora.mk").read_text())
