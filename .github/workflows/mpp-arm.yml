@@ -1,0 +1,28 @@
+name: Aurora · MPP ARMv7
+on:
+  workflow_dispatch:
+  push:
+    branches: [aurora-hdr-lab]
+    paths: [.github/workflows/mpp-arm.yml, media-lab/build-mpp.sh, media-lab/check-soc.sh, tools/stage_mpp.py]
+permissions:
+  contents: read
+jobs:
+  mpp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compilar para Android 9 con el NDK del corredor
+        run: |
+          set -euo pipefail
+          cat "$ANDROID_NDK_HOME/source.properties"
+          curl -fsSL --retry 3 https://codeload.github.com/rockchip-linux/mpp/tar.gz/aa16300bc41e713432b3c97edfc334d7ae9a50ba -o "$RUNNER_TEMP/mpp.tar.gz"
+          bash media-lab/build-mpp.sh "$RUNNER_TEMP/mpp.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mpp-android28-armv7-lab
+          path: local/mpp-arm/
+          retention-days: 1
+          if-no-files-found: error

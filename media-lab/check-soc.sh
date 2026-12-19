@@ -12,6 +12,13 @@ cat >>"$tmp/matcher.c" <<'C'
 int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++) {
         const MppSocInfo *soc = check_soc_info(argv[i]);
+        if (i == 1) {
+            if (!soc || !soc->dec_caps[0]) return 2;
+            const MppDecHwCap *cap = soc->dec_caps[0];
+            if (cap->type != VPU_CLIENT_RKVDEC || !(cap->cap_coding & HAVE_HEVC)
+                || !cap->cap_10bit) return 3;
+            fprintf(stderr, "MPP table · RKVDEC, HEVC, 10-bit capability (not a playback test)\n");
+        }
         puts(soc ? soc->compatible : "-");
     }
 }

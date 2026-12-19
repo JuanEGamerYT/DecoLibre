@@ -32,7 +32,8 @@ class MediaTests(unittest.TestCase):
         self.assertEqual(manifest.findall("uses-permission"), [])
 
     def test_trace_does_not_change_calls(self):
-        loader = """int error = hw_get_module(HWC_HARDWARE_MODULE_ID, &module);
+        loader = """#include <log/log.h>
+int error = hw_get_module(HWC_HARDWARE_MODULE_ID, &module);
             error = hw_get_module(GRALLOC_HARDWARE_MODULE_ID, &module);
         int error = framebuffer_open(module, &device);
         int error = module->methods->open(module, HWC_HARDWARE_COMPOSER, &device);
@@ -63,7 +64,9 @@ class MediaTests(unittest.TestCase):
             (hal / (media_lab.SERVICE + ".rc")).write_text("/vendor/bin/hw/" + media_lab.SERVICE)
             with patch.object(media_lab, "LOADER_SHA", hashlib.sha256(loader.encode()).hexdigest()):
                 media_lab.stage(tree)
-                self.assertEqual(header.read_text(), traced)
+                self.assertTrue((header.parent / "mali_diag.h").is_file())
+                self.assertEqual(header.read_text().count("if (error) dlMaliDiagnostics();"), 2)
+                self.assertIn('DLMedia framebuffer', header.read_text())
                 self.assertIn(media_lab.IMPL, product.read_text())
                 self.assertNotIn("widevine", product.read_text().lower())
                 with self.assertRaises(ValueError):

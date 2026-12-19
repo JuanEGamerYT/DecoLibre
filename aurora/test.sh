@@ -16,5 +16,7 @@ fi
 for unit in display cec; do
     cc "${opts[@]}" -pthread "tests/aurora_$unit.c" -o "$out/$unit"
 done
+cc -Wall -Werror tests/mali_diag.c -o "$out/mali_diag"
+"$out/mali_diag"
 "$out/cec"
 "$out/display" timeout

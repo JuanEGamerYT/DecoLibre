@@ -50,6 +50,8 @@ public final class Probe extends Activity {
             test("EGL", Probe::graphics);
             test("ClearKey", () -> drm("e2719d58-a985-b3c9-781a-b030af78d30e", false));
             test("Widevine", () -> drm("edef8ba9-79d6-4ace-a3c8-27dcd51d21ed", true));
+            test("Pantalla", () -> HdrCheck.display(getWindowManager().getDefaultDisplay()));
+            test("HEVC 10 bits", () -> decoders("hdr10.mp4"));
             for (String clip : new String[]{"avc.mp4", "hevc.mp4", "vp9.webm"}) {
                 test(clip, () -> decoders(clip));
             }
@@ -73,6 +75,8 @@ public final class Probe extends Activity {
         if (worker.isShutdown()) return;
         try {
             report(label + " · " + check.run());
+        } catch (MediaCodec.CodecException e) {
+            report(label + " · " + e.getDiagnosticInfo());
         } catch (Exception | LinkageError e) {
             report(label + " · " + e.getClass().getSimpleName());
         }
@@ -149,11 +153,13 @@ public final class Probe extends Activity {
     }
 
     private String decoders(String clip) throws Exception {
+        boolean hdr = clip.equals("hdr10.mp4");
         String mime;
         try (AssetFileDescriptor fd = getAssets().openFd(clip)) {
             MediaExtractor extractor = new MediaExtractor();
             try {
                 extractor.setDataSource(fd);
+                if (hdr) report("Entrada · " + HdrCheck.tags(extractor.getTrackFormat(0)));
                 mime = extractor.getTrackFormat(0).getString(MediaFormat.KEY_MIME);
             } finally { extractor.release(); }
         }
@@ -163,6 +169,11 @@ public final class Probe extends Activity {
             for (String type : info.getSupportedTypes()) {
                 if (!type.equalsIgnoreCase(mime)) continue;
                 found++;
+                if (hdr) {
+                    test(info.getName(), () -> HdrCheck.profiles(info));
+                    test("Salida HEVC Main10", () -> decode(clip, info.getName(), null));
+                    break;
+                }
                 test(info.getName() + " · RAM", () -> decode(clip, info.getName(), null));
                 for (boolean separate : new boolean[]{true, false}) {
                     test(separate ? "SurfaceView" : "TextureView", () -> {
@@ -191,6 +202,7 @@ public final class Probe extends Activity {
                     codec.start();
                     long start = SystemClock.elapsedRealtime();
                     int frames = 0;
+                    boolean hdr = clip.equals("hdr10.mp4");
                     String control = "sin muestra";
                     boolean sentEnd = false;
                     MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
@@ -210,7 +222,9 @@ public final class Probe extends Activity {
                         if (out < 0) continue;
                         boolean frame = info.size > 0 && (info.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0;
                         if (frame) frames++;
-                        if (frame && frames == 1 && target == null) {
+                        if (frame && frames == 1 && hdr) {
+                            control = HdrCheck.tags(codec.getOutputFormat(out));
+                        } else if (frame && frames == 1 && target == null) {
                             try (Image sample = codec.getOutputImage(out)) {
                                 control = ReferenceFrame.show(sample, reference)
                                     ? "RGB565 con color" : "sin patrón RGB565";
