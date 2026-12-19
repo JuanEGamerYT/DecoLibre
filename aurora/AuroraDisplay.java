@@ -76,11 +76,12 @@ public final class AuroraDisplay extends Activity {
     private void load() {
         rows.removeAllViews();
         title("Pantalla y HDMI · Aurora", 26);
-        if (getPackageManager().hasSystemFeature("android.hardware.hdmi.cec")) {
+        if (getPackageManager().hasSystemFeature("android.hardware.hdmi.cec")
+                && getSystemService("hdmi_control") != null) {
             toggle("Control del televisor por HDMI-CEC", "hdmi_control_enabled", 1);
             toggle("Encender el televisor y elegir esta entrada al iniciar", "decolibre_one_touch", 0);
             toggle("Apagar el televisor al suspender el deco", "hdmi_control_auto_device_off_enabled", 0);
-        } else title("HDMI-CEC no disponible en esta compilación", 16);
+        } else title("HDMI-CEC no disponible en este dispositivo", 16);
         title("Resolución de salida", 21);
         status = title("Detectando modos del televisor…", 16);
         Button refresh = new Button(this);
