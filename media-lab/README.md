@@ -43,11 +43,11 @@ El parche de [HwcLoader](https://android.googlesource.com/platform/hardware/inte
 
 ## Decodificación Rockchip
 
-El [paquete de fuentes de Pie](../boards/r329q-v8.1/pie/README.md) selecciona MPP en rk322x. El siguiente paso prepara por separado el código de libmpp y libvpu de [Rockchip 1.0.11](https://github.com/rockchip-linux/mpp/tree/aa16300bc41e713432b3c97edfc334d7ae9a50ba) sin ejecutar scripts externos.
+El [paquete de fuentes de Pie](../boards/r329q-v8.1/pie/README.md) selecciona MPP en rk322x. El siguiente paso prepara por separado el código de libmpp y libvpu de [Rockchip 1.1.0](https://github.com/rockchip-linux/mpp/tree/c08762ebfadeb4e986d2fed993bc7a54862d3ebe) sin ejecutar scripts externos.
 
 ```bash
 mkdir -p local
-curl -fsSL https://codeload.github.com/rockchip-linux/mpp/tar.gz/aa16300bc41e713432b3c97edfc334d7ae9a50ba -o local/mpp.tar.gz
+curl -fsSL https://codeload.github.com/rockchip-linux/mpp/tar.gz/c08762ebfadeb4e986d2fed993bc7a54862d3ebe -o local/mpp.tar.gz
 src=$(python3 tools/stage_mpp.py local/mpp.tar.gz)
 bash media-lab/check-soc.sh "$src"
 # Con el árbol de hardware extraído de la tarjeta

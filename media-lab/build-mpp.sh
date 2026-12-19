@@ -24,6 +24,6 @@ readelf --dyn-syms -W local/mpp-arm/libmpp.so | grep -E ' GLOBAL +DEFAULT +[0-9]
 (cd local/mpp-arm && sha256sum lib*.so >SHA256SUMS)
 cp -R "$src/LICENSES" local/mpp-arm/
 cp tools/stage_mpp.py local/mpp-arm/
-printf '%s\n' 'Rockchip MPP aa16300bc41e713432b3c97edfc334d7ae9a50ba' \
+printf '%s\n' 'Rockchip MPP c08762ebfadeb4e986d2fed993bc7a54862d3ebe' \
     'https://github.com/rockchip-linux/mpp' \
     'DecoLibre changes in stage_mpp.py: RK3228A identification, local version generation.' >local/mpp-arm/NOTICE

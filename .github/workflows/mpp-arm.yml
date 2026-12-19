@@ -18,7 +18,7 @@ jobs:
         run: |
           set -euo pipefail
           cat "$ANDROID_NDK_HOME/source.properties"
-          curl -fsSL --retry 3 https://codeload.github.com/rockchip-linux/mpp/tar.gz/aa16300bc41e713432b3c97edfc334d7ae9a50ba -o "$RUNNER_TEMP/mpp.tar.gz"
+          curl -fsSL --retry 3 https://codeload.github.com/rockchip-linux/mpp/tar.gz/c08762ebfadeb4e986d2fed993bc7a54862d3ebe -o "$RUNNER_TEMP/mpp.tar.gz"
           bash media-lab/build-mpp.sh "$RUNNER_TEMP/mpp.tar.gz"
       - uses: actions/upload-artifact@v4
         with:

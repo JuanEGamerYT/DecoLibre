@@ -5,7 +5,7 @@ src=$(realpath "${1:?Ruta de libmpp preparada por stage_mpp.py}")
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 awk '/^static const MppSocInfo \*check_soc_info/ {f=1}
-     !/mpp_dbg_platform\(/ {print}
+     !/sys_dbg_platform\(/ {print}
      f && /^}/ {exit}' "$src/osal/mpp_soc.c" > "$tmp/matcher.c"
 cat >>"$tmp/matcher.c" <<'C'
 #include <stdio.h>
