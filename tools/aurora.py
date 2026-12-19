@@ -62,7 +62,7 @@ def stage(tree):
                                 tree / JAVA / "AuroraDisplay.java")):
         raise ValueError("Se requiere un árbol de trabajo limpio")
     dest.mkdir()
-    for name in ("Android.bp", "display.c", "cec.c", "preview.h", "dlhdmi.rc", "ueventd.rk30board.rc"):
+    for name in ("Android.bp", "display.c", "cec.c", "preview.h", "edid.h", "dlhdmi.rc", "ueventd.rk30board.rc"):
         shutil.copyfile(SRC / name, dest / name)
     for name in ("file_contexts", "aurora.te"):
         shutil.copyfile(SRC / name, policy / name)
