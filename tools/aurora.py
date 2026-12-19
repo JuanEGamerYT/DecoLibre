@@ -8,7 +8,14 @@ SRC = Path(__file__).resolve().parents[1] / "aurora"
 TV = Path("packages/apps/TvSettings/Settings")
 JAVA = TV / "src/com/android/tv/settings"
 PLAYBACK = Path("frameworks/base/services/core/java/com/android/server/hdmi/HdmiCecLocalDevicePlayback.java")
+AUDIO = Path("frameworks/base/services/core/java/com/android/server/audio/AudioService.java")
+HDMI_LOOKUP = "mHdmiManager = mContext.getSystemService(HdmiControlManager.class);"
+HDMI_GUARD = """
+        }
+        // The feature can exist without a working CEC HAL. Keep audio booting.
+        if (mHdmiManager != null) {"""
 HASHES = {
+    AUDIO: "4ef75a1e04d5256025bc8c114fa262b21d7867f5c75b33598bebbacdac8a0858",
     TV / "AndroidManifest.xml": "2cc8b96c5a61b36f0edaf8cb6e2e7faaefbd1de01ef07b7dc0eb673881bbbdc1",
     JAVA / "MainFragment.java": "e083d489ca88342ca08f3eeadaa8e446cbdefe8c08b0ef469a22949d65b70275",
     PLAYBACK: "13f62b8b11e464eccc83c229e3455234343e3e773624e3b5c4fd5408126c27b7",
@@ -45,6 +52,7 @@ def stage(tree):
         if sha256((tree / rel).read_bytes()).hexdigest() != digest:
             raise ValueError(str(rel))
     patches = [
+        (AUDIO, HDMI_LOOKUP, HDMI_GUARD),
         (TV / "AndroidManifest.xml", "</application>",
          '    <activity android:name=".AuroraDisplay" android:exported="false" '
          'android:screenOrientation="landscape" android:label="Pantalla y HDMI" />\n    </application>'),
