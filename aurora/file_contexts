@@ -2,3 +2,4 @@
 /dev/socket/dlhdmi                  u:object_r:dlhdmi_socket:s0
 /dev/dri/card0                      u:object_r:dlhdmi_card:s0
 /dev/cec0                           u:object_r:dlhdmi_cec:s0
+/dev/block/zram0                    u:object_r:swap_block_device:s0

@@ -32,3 +32,11 @@ Al pulsar **Volver a detectar**, la sección **Color y HDR · Compatibilidad** m
 - Android informa qué formatos HDR ofrece a las aplicaciones a través de Display.HdrCapabilities.
 
 La consulta conserva la configuración de color del kernel. Una capacidad anunciada no confirma la señal activa. Para validar HDR10 hay que probar una fuente HDR10 con un decodificador compatible, comprobar que la cadena gráfica conserve los datos y verificar en el televisor la entrada HDR. La ruta RGB565 de los clips SDR pierde precisión y queda fuera de esa prueba.
+
+## Memoria en la placa de 1 GiB
+
+En Ajustes → Memoria elegí 256 MiB (predeterminado), 512 MiB o Desactivada y reiniciá. La capacidad indica el tamaño lógico de intercambio. Los datos comprimidos usan parte de la RAM física. No hay intercambio en microSD ni eMMC. Para volver al perfil inicial, seleccioná 256 MiB y reiniciá.
+
+El arranque lee la selección persistente una sola vez. Solo /dev/block/zram0 recibe la etiqueta swap_block_device prevista por Pie para init y mkswap. El registro del kernel debe indicar Adding 262140k o 524284k swap on /dev/block/zram0. Verificá también /proc/swaps cuando esté disponible. Un menú con el valor guardado por sí solo no confirma la activación.
+
+El inicio prioriza los iconos y la navegación local. Tras presentar las apps espera 1,5 segundos antes de consultar la cuenta y las recomendaciones. La descarga de imágenes tiene prioridad de fondo. Al salir de inicio se descartan las tareas pendientes de recomendaciones. Los servicios esenciales de Android, audio, DRM, red y entrada conservan su orden. No se modifica el inicio de las aplicaciones de terceros.
