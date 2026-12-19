@@ -8,3 +8,9 @@ on dl-zram-256
 
 on dl-zram-512
     swapon_all /system/etc/fstab.dl512
+
+on dl-zram-1024
+    swapon_all /system/etc/fstab.dl1024
+
+on dl-zram-2048
+    swapon_all /system/etc/fstab.dl2048

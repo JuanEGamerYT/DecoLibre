@@ -7,10 +7,10 @@ class AuroraMemoryTest(unittest.TestCase):
     def test_only_compressed_ram(self):
         rc = (aurora.SRC / "memory.rc").read_text()
         self.assertIn("trigger dl-zram-${persist.sys.dl.zram:-256}", rc)
-        self.assertEqual(rc.count("swapon_all"), 2)
+        self.assertEqual(rc.count("swapon_all"), 4)
         self.assertNotIn("on property:", rc)
         mk = (aurora.SRC / "aurora.mk").read_text()
-        for size in (256, 512):
+        for size in (256, 512, 1024, 2048):
             name = f"fstab.dl{size}"
             self.assertIn(f"on dl-zram-{size}\n    swapon_all /system/etc/{name}", rc)
             self.assertIn(f":system/etc/{name}", mk)
@@ -25,4 +25,4 @@ class AuroraMemoryTest(unittest.TestCase):
         self.assertNotIn("ram_device", (aurora.SRC / "aurora.te").read_text())
         ui = (aurora.SRC / "AuroraMemory.java").read_text()
         self.assertIn('KEY = "persist.sys.dl.zram"', ui)
-        self.assertIn('{"256", "512", "0"}', ui)
+        self.assertIn('{"256", "512", "1024", "2048", "0"}', ui)

@@ -10,7 +10,7 @@ import android.widget.*;
 /** The setting takes effect at the next early-boot. Never swapoff under load. */
 public final class AuroraMemory extends Activity {
     private static final String KEY = "persist.sys.dl.zram";
-    private static final String[] VALUES = {"256", "512", "0"};
+    private static final String[] VALUES = {"256", "512", "1024", "2048", "0"};
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -29,12 +29,14 @@ public final class AuroraMemory extends Activity {
         text.setTextSize(19);
         text.setText("Memoria · Aurora\nRAM disponible al abrir este menú · " +
                 (mem.availMem >> 20) + " MiB\n\nzRAM comprime datos en la RAM. " +
-                "Puede consumir más CPU. El cambio se aplica al reiniciar.\n");
+                "No reserva almacenamiento interno. Los límites altos pueden reducir la fluidez. "
+                + "Se aplica al reiniciar.\n");
         rows.addView(text);
         RadioGroup group = new RadioGroup(this);
         rows.addView(group);
         String current = SystemProperties.get(KEY, "256");
-        String[] labels = {"256 MiB · recomendado", "512 MiB", "Desactivada"};
+        String[] labels = {"256 MiB · recomendado", "512 MiB",
+                "1 GiB · experimental", "2 GiB · experimental", "Desactivada"};
         for (int i = 0; i < VALUES.length; i++) {
             RadioButton button = new RadioButton(this);
             button.setId(i + 1);
