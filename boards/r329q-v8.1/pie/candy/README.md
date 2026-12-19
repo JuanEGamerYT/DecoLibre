@@ -1,4 +1,6 @@
-# Candy 0.2 · Inicio de Android 9 en R329Q V8.1
+# Candy V0.2 · Inicio de Android 9
+
+[Volver al proyecto](../../../../README.md) · Archivo de la prueba de arranque por software en R329Q_V8.1.
 
 Candy usa SwiftShader y gralloc.default. La prueba anterior con gralloc de Rockchip y EGL Mali produjo nueve informes de cierre de SurfaceFlinger al pedir el servicio de composición. La causa interna del fallo de ese servicio aún requiere registros. Esta configuración evita el camino problemático sin acreditar aceleración de la GPU.
 

@@ -1,4 +1,6 @@
-# Medir Aurora en la R329Q V8.1
+# Aurora V0.3 · Medir el rendimiento en R329Q_V8.1
+
+[Guías](README.md) · [Pantalla y HDMI](../aurora/README.md)
 
 Primero probá la misma unidad con el perfil de 256 MiB. Después de cada reinicio esperá a que termine la actividad de instalación. Usá la misma resolución y repetí tres veces la misma navegación con cada perfil. Separá los arranques en frío de los reinicios y de las aperturas con la app en memoria. Mantené la protección térmica y el gobernador del kernel.
 

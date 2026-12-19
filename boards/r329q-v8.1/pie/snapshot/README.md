@@ -1,4 +1,6 @@
-# DecoLibre 0.1 Snapshot · R329Q V8.1
+# Snapshot V0.1 · R329Q_V8.1
+
+[Volver al proyecto](../../../../README.md) · Archivo del primer ensayo. Para comparar el inicio por software, consultá [Candy V0.2](../candy/README.md).
 
 Prueba de Android 9 ARM de 32 bits desde microSD para RK3228A. El kernel 4.4 se conserva. Las particiones internas deben seguir deshabilitadas. Este directorio contiene componentes de desarrollo. No distribuye la imagen privada, APK de terceros, claves ni bibliotecas del fabricante.
 

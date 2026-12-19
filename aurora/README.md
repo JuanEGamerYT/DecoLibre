@@ -1,4 +1,6 @@
-# DecoLibre 0.3 Aurora · Pantalla y HDMI
+# Aurora V0.3 · Pantalla y HDMI
+
+[Guías](../docs/README.md) · [Medición de rendimiento](../docs/RENDIMIENTO.md)
 
 Prototipo para Android 9 ARM y R329Q_V8.1. El flujo experimental de Pie integra estos cambios al elegir `media_lab` con `ram_only` desactivado. Requiere un árbol limpio de android-9.0.0_r61. El preparador comprueba las huellas de los archivos de Ajustes y del servicio HDMI antes de editarlos. La tarjeta Candy queda como referencia.
 
