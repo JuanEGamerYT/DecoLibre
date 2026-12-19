@@ -205,7 +205,7 @@ public final class Probe extends Activity {
                             long time = SystemClock.elapsedRealtime() - start;
                             boolean image = target == null || target.visible();
                             return (frames == 12 && image ? "OK " : "incompleto ") + frames + "/12 · " +
-                                time + " ms" + (target == null ? "" : image ? " · color verificado" : " · sin color");
+                                time + " ms" + (target == null ? "" : image ? " · color verificado" : " · " + target.failure());
                         }
                     }
                     return "interrumpido · " + frames + "/12";

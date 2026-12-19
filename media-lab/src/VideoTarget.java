@@ -16,6 +16,14 @@ final class VideoTarget implements TextureView.SurfaceTextureListener, AutoClose
     private TextureView view;
     private volatile Surface surface;
     private volatile boolean closed;
+    private boolean pending;
+    private volatile int updates, reads, varied;
+
+    String failure() {
+        if (updates == 0) return "sin actualización de textura";
+        if (reads == 0) return "sin lectura de píxeles";
+        return varied == 0 ? "imagen uniforme" : "sin patrón esperado";
+    }
 
     VideoTarget(FrameLayout box) {
         this.box = box;
@@ -45,6 +53,17 @@ final class VideoTarget implements TextureView.SurfaceTextureListener, AutoClose
 
     @Override public void onSurfaceTextureUpdated(SurfaceTexture texture) {
         if (closed || image.getCount() == 0) return;
+        updates++;
+        // Read after the drawing pass. Coalesce fast consecutive callbacks.
+        if (!pending) {
+            pending = true;
+            view.post(this::sample);
+        }
+    }
+
+    private void sample() {
+        pending = false;
+        if (closed || image.getCount() == 0) return;
         Bitmap bitmap;
         try { bitmap = view.getBitmap(32, 18); }
         catch (RuntimeException unavailable) { return; }
@@ -52,14 +71,19 @@ final class VideoTarget implements TextureView.SurfaceTextureListener, AutoClose
         try {
             // testsrc2 contains large colored bars. A black or uniform texture must fail.
             int red = 0, blue = 0;
+            int first = bitmap.getPixel(0, 0);
+            boolean uniform = true;
             for (int y = 0; y < 18; y++) {
                 for (int x = 0; x < 32; x++) {
                     int c = bitmap.getPixel(x, y);
+                    if (c != first) uniform = false;
                     int diff = ((c >> 16) & 255) - (c & 255);
                     if (diff > 60) red++;
                     if (diff < -60) blue++;
                 }
             }
+            if (!uniform) varied++;
+            reads++;
             if (red > 32 && blue > 32) image.countDown();
         } finally { bitmap.recycle(); }
     }
