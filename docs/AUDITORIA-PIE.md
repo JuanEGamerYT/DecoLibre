@@ -1,4 +1,6 @@
-# Evaluación local de system.img
+# Revisar dependencias de una imagen Android
+
+[DecoLibre](../README.md) · Esta revisión estática ayuda a detectar bibliotecas ausentes antes de arrancar la placa.
 
 Desde Linux con Python 3, e2fsprogs y binutils, ejecutá como usuario común en un entorno aislado. Para imágenes sparse usá primero simg2img hacia un archivo nuevo. Indicá la carpeta privada system/lib extraída de tu propio equipo.
 

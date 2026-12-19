@@ -1,4 +1,6 @@
-# R329Q_V8.1 · 2020.06.15
+# Placa de referencia · R329Q_V8.1
+
+[DecoLibre](../../README.md) · Fecha impresa en la placa · 2020‑06‑15. Confirmá también las inscripciones de los chips.
 
 Objetivo físico de DecoLibre. La identificación combina inscripciones de una unidad KJ-SMART4KPLUS, propiedades ADB y el árbol de dispositivos del kernel en ejecución. El procesador está marcado RK3228A. El valor de compatibilidad RK3229 por sí solo no identifica el silicio. Los cuatro chips DDR3 de 2 Gb y los dos rangos de RAM del árbol (132 + 891 MiB) son coherentes con 1 GiB nominal. La eMMC es de 8 GB comerciales.
 

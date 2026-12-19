@@ -1,4 +1,6 @@
-# Información del deco
+# Consultar la versión del Android instalado
+
+[DecoLibre](../README.md) · Herramienta opcional para contrastar los datos del menú de fábrica.
 
 Aplicación independiente para consultar el modelo, la compilación, la API, el kernel y el parche informado. Se abre desde Apps y se cierra con Atrás. No pide permisos ni modifica Ajustes.
 

@@ -1,4 +1,6 @@
-# Laboratorio gratuito de DecoLibre TV
+# Otros trabajos de GitHub Actions
+
+[DecoLibre](../README.md) · Para compilar Aurora, seguí la [guía de Android 9](PIE-CLOUD.md). Acá se documentan ensayos anteriores y componentes independientes.
 
 En la [pestaña Actions del proyecto](https://github.com/JuanEGamerYT/DecoLibre/actions/workflows/tv-lab.yml), elegí **Run workflow** y seleccioná **main**. Para lanzarlo necesitás permiso de escritura en el repositorio. Al finalizar, abrí la ejecución y descargá los artefactos. Para comprobar las sumas en Linux, descomprimí cada ZIP en su propia carpeta y ejecutá `sha256sum -c SHA256SUMS` dentro de ella.
 
@@ -10,6 +12,9 @@ En la [pestaña Actions del proyecto](https://github.com/JuanEGamerYT/DecoLibre/
 El flujo usa servidores estándar con permiso de lectura. No accede a la red local, al deco, a claves personales ni a archivos extraídos. La firma de depuración puede cambiar entre ejecuciones. El APK puede requerir la misma firma de la versión instalada para actualizarse. Guardá tus perfiles antes de desinstalar una versión.
 
 **No grabes los artefactos en la microSD ni en la eMMC.** El kernel se compila con rockchip_defconfig. El archivo de fuentes de TV solo contiene device/decolibre/tv. Falta el resto de Android, el soporte específico de la placa y el instalador. La versión de Android del proyecto y el kernel de referencia se estudian por separado.
+
+<details>
+<summary>Historial de pruebas y resultados técnicos</summary>
 
 ## ¿Conviene Android 9 u 11?
 
@@ -35,3 +40,5 @@ Usá el [árbol de Rockchip en esta revisión](https://github.com/rockchip-linux
 | Wi-Fi declarado | Sin dato | AP6335 | SV6256P con ssv6x5x |
 
 La referencia RK3229 sirve para investigar un port de Android 9. La serigrafía del chip real indica RK3228A. Queda por validar memoria, pines, Wi-Fi, video y arranque. No reutilices módulos compilados para Linux 3.10 en Linux 4.4. Ambas ramas son antiguas y requieren revisión de seguridad antes de usarlas con cuentas personales.
+
+</details>

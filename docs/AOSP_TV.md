@@ -1,4 +1,6 @@
-# DecoLibre TV ARM para AOSP 16
+# Archivo · Experimento con Android 16
+
+[DecoLibre](../README.md) · Este prototipo genérico se conserva para comparar arquitecturas. La placa de referencia usa [Android 9](PIE.md).
 
 El producto de laboratorio decolibre_tv_arm parte de [la base de TV de Android 16](https://android.googlesource.com/device/google/atv/+/android-16.0.0_r1/products/gsi_tv_base.mk) y usa la [placa genérica ARMv7-A con NEON](https://android.googlesource.com/platform/build/+/android-16.0.0_r1/target/board/generic/BoardConfig.mk). Compila la interfaz desde Java con Soong, selecciona DecoLibreTvHome en lugar de TvSampleLeanbackLauncher y añade nuestra animación en system/product/media. Hereda el teclado Leanback, TvSettings y TvProvision. No contiene aplicaciones de Google ni Netflix.
 

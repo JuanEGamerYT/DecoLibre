@@ -1,6 +1,8 @@
-# DecoLibre 0.3 Aurora · Laboratorio multimedia
+# Aurora V0.3 · Laboratorio multimedia
 
-Experimentos independientes para Android 9 ARM en R329Q_V8.1. La tarjeta Candy 0.2 sigue siendo el control. Ningún paso escribe en la placa.
+[Guías](../docs/README.md) · [Aplicaciones y reproducción](../docs/APPS-TV.md)
+
+Experimentos independientes para Android 9 ARM en R329Q_V8.1. La tarjeta Candy V0.2 sigue siendo el control. Ningún paso escribe en la placa.
 
 ## Medir antes de cambiar controladores
 

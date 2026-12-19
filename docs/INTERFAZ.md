@@ -1,24 +1,34 @@
-# Cambiar solo la interfaz
+# Personalizar la pantalla de inicio
 
-La IA se usa en una computadora o en el teléfono. El deco lee un archivo JSON y no necesita una clave de API. No se ejecutan programas incluidos en el perfil.
+[Guías](README.md) · [DecoLibre](../profiles/decolibre.json) · [Kanji simple](../profiles/kanji.json) · [TV](../profiles/tv.json)
 
-## Prompt para copiar
+Si ya tenés DecoLibre, probá los perfiles en **Interfaz**. Para probar el menú en un Android compatible, descargá el artefacto `DecoLibre-debug` de una [compilación correcta](https://github.com/JuanEGamerYT/DecoLibre/actions/workflows/check.yml), descomprimilo e instalá el APK de laboratorio. Abrilo como aplicación y, si te pregunta por el inicio predeterminado, elegí **Solo una vez**.
 
-> Editá el perfil de DecoLibre que adjunto. Devolveme únicamente el JSON completo en UTF-8. Mantené la versión 1, los mismos campos y los identificadores de las aplicaciones. Usá un fondo oscuro, foco de alto contraste, tres columnas y títulos cortos. Quiero que se parezca a un Kanji sencillo sin logo, con YouTube primero. Solo modificá el aspecto y el orden de los accesos. No cambies Android ni el firmware. Mi preferencia adicional es ________.
+## Crear un perfil con IA
 
-Adjuntá [decolibre.json](../profiles/decolibre.json), [kanji.json](../profiles/kanji.json) o [tv.json](../profiles/tv.json). Para otra estética reemplazá la frase sobre el aspecto.
+Adjuntá uno de los JSON de arriba. Cambiá el ejemplo por tus preferencias. La IA se usa fuera del televisor y el perfil solo contiene datos.
 
-## Reglas
+```text
+Personalizá el perfil adjunto de DecoLibre. Quiero fondo gris oscuro,
+foco claro, textos cortos y YouTube primero. Conservá el esquema versión 1,
+los nombres de paquete y las aplicaciones existentes. Devolvé el JSON completo
+en UTF-8 sin comentarios. Si tenés acceso al proyecto, guardalo como mi-tv.json
+y ejecutá python3 tools/check.py mi-tv.json. No modifiques el sistema ni el firmware.
+```
 
-- name identifica el perfil. title es el encabezado de la primera fila. Usá de 1 a 32 unidades UTF-16 por texto, incluidos los rótulos. Preferí menos de 16 caracteres.
-- background y accent llevan colores #RRGGBB. Elegí un fondo oscuro para el texto blanco.
-- columns controla el ancho de las portadas de la primera fila y admite 2, 3 o 4. tiles contiene de 1 a 12 objetos con label y package. Se priorizan los accesos instalados de izquierda a derecha.
-- El máximo son 16 KiB. No se admiten URLs, scripts como acciones ni campos adicionales. Un acceso solo abre una app instalada cuando lo elegís.
-- En una computadora con Python 3 comprobá el resultado con `python3 tools/check.py mi-tv.json`.
+El formato admite de 1 a 12 accesos en tiles, de 2 a 4 columnas y colores #RRGGBB. Los textos admiten hasta 32 unidades UTF‑16 y el archivo hasta 16 KiB. Algunos campos dependen de la versión del inicio. Añadir un acceso no instala la aplicación.
 
-## Aplicación y vuelta atrás
+## Enviarlo por ADB o pendrive
 
-1. Guardá el archivo como mi-tv.json. Copialo a un pendrive o al almacenamiento accesible del deco. No hace falta grabar otra imagen.
-2. Abrí DecoLibre y elegí **Interfaz → Importar JSON desde archivo**. Seleccioná el archivo y confirmá. Esto requiere un selector de documentos Android. Si falta, siguen disponibles los perfiles incluidos.
-3. Usá las flechas y OK. **Aplicaciones** lista apps instaladas. **Ajustes** abre la configuración del dispositivo. La app recuerda el perfil incluso si retirás el pendrive.
-4. Para volver, elegí **Interfaz → DecoLibre**. Conservá el archivo externo para importar de nuevo un diseño personalizado.
+En una red privada, habilitá la depuración en tu equipo y verificá la huella al conectar. Desde la raíz del proyecto, sustituí IP y PUERTO por los del deco.
+
+```sh
+python3 tools/check.py mi-tv.json
+adb connect IP:PUERTO
+python3 tools/deco.py IP:PUERTO --perfil mi-tv.json
+adb disconnect IP:PUERTO
+```
+
+El comando verifica la copia en Descargas. También podés copiar el JSON a un pendrive. En la TV abrí **Interfaz → Importar JSON desde archivo**, seleccioná el archivo y confirmá. Si no hay selector de archivos, usá los perfiles incluidos. Desactivá la depuración cuando termines.
+
+Para deshacer el cambio elegí **Interfaz → DecoLibre**. Guardá el JSON si querés reutilizarlo.

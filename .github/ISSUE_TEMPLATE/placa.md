@@ -1,12 +1,15 @@
 ---
-name: Soporte de placa
-about: Proponer hardware o documentar una prueba real
+name: Compatibilidad de una placa
+about: Documentar otra revisión o compartir una prueba física
 title: "[Placa] "
 ---
-## Modelo, revisión de PCB y fecha
-## SoC, WiFi, RAM y almacenamiento
-## Sistema, kernel y procedencia de los datos
-## Instalación, recuperación y arranque desde eMMC sin tarjeta
-## Mando, video, audio y red
+## Identificación
+Anotá marca, modelo, revisión impresa, procesador, RAM, almacenamiento y Wi‑Fi.
 
-Omití números de serie, IP, MAC, credenciales y códigos QR.
+## Prueba
+Indicá versión, kernel, método de arranque y si se pudo volver al sistema original.
+
+## Resultado
+Separá lo que funciona, lo que falla y lo que falta probar. Incluí mando, imagen, sonido y red.
+
+Omití IP, MAC, números de serie, códigos QR, credenciales y volcados completos.

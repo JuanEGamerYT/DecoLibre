@@ -1,6 +1,11 @@
-# Compilar el sistema Pie en GitHub Actions
+# Compilar Android 9 en GitHub Actions
+
+[DecoLibre](../README.md) · Para reproducir Aurora, elegí la rama de la versión que contiene el trabajo Pie, activá media_lab y ram_lab y dejá ram_only desactivado. Los artefactos son piezas de desarrollo.
 
 El [trabajo experimental de system.img](https://github.com/JuanEGamerYT/DecoLibre/actions/workflows/pie-cloud.yml) usa un servidor Linux x86-64 estándar de GitHub en un repositorio público. Se puede iniciar con Run workflow después de que el flujo esté en la rama principal. Cada intento parte de cero. No usa una Raspberry, WSL ni un servidor pago del usuario.
+
+<details>
+<summary>Historial de pruebas y resultados técnicos</summary>
 
 El primer [sondeo con Ubuntu 24.04](https://github.com/JuanEGamerYT/DecoLibre/actions/runs/50177823443) midió cuatro procesadores virtuales, 15 GiB de RAM visibles, 3 GiB de intercambio y 85 GiB disponibles en el disco raíz. /mnt compartía ese disco. La disponibilidad varía. GitHub [documenta 14 GB para el servidor estándar](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) y [limita cada trabajo a seis horas](https://docs.github.com/en/actions/reference/limits).
 
@@ -45,6 +50,8 @@ zstd -t system-laboratorio.img.zst
 ```
 
 **No flashear.** Esta prueba usa el [producto base de TV](PIE.md). No integra los binarios privados de la placa ni las [HAL experimentales](../boards/r329q-v8.1/pie/README.md). Una imagen parcial carece del arranque y la recuperación verificados. Ningún paso se conecta al deco.
+
+</details>
 
 ## Repetir o diagnosticar
 
