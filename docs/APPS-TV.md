@@ -1,6 +1,19 @@
-# Aplicaciones de TV en DecoLibre 9
+# Aplicaciones y reproducción de video
+
+[DecoLibre](../README.md) · Las pruebas con APK externos se hacen en copias locales. Abrir una app y reproducir contenido son comprobaciones distintas.
 
 La compilación pública es AOSP ARMv7, API 28. No incorpora servicios de Google ni binarios privados. La variante local de pruebas puede montar una cuarta partición ext4 en /oem, en modo de solo lectura. Android examina /oem/app durante el arranque. No se usa priv-app ni se conceden permisos de firma a estas aplicaciones. El contenido de esta partición no está cubierto por dm-verity de system.
+
+## Resultados de Aurora en el emulador
+
+| Prueba | Resultado |
+| --- | --- |
+| Muestras locales sin protección | H.264, HEVC y VP9 mostraron color en SurfaceView y TextureView. |
+| YouTube | Abrió el reproductor y pidió verificación de cuenta. La reproducción no quedó confirmada. |
+| Netflix | Dos bloqueos al iniciar y error −100 en el tercer intento. La causa del código sigue en investigación. |
+| HDR10 | Falló la decodificación de la muestra HEVC Main10. |
+
+Estas pruebas usaron una copia de laboratorio con gráficos por software y aplicaciones externas. No describen el rendimiento de la GPU física.
 
 ## Conjunto privado
 
@@ -51,6 +64,9 @@ La prueba de HDMI solicita 1280 × 720 a 60 Hz. La salida de audio usa PCM esté
 
 El sistema original tiene que respaldarse antes de ensayar con la placa. No se debe escribir esta imagen en el almacenamiento interno.
 
+<details>
+<summary>Historial de pruebas y resultados técnicos</summary>
+
 ## Pruebas sin Google Play
 
 Se ensayaron los instaladores sobre la base anterior de DecoLibre 9 en QEMU ARM, con cuatro núcleos Cortex-A7 virtuales, 1 GiB de RAM, gráficos por software, Ethernet virtual e Internet validado por Android. Se usó un iniciador de pruebas temporal en una copia de la partición de aplicaciones. No se incluye en la imagen. Se repitieron las tres últimas pruebas con más tiempo de espera.
@@ -84,3 +100,5 @@ En la [compilación con los XML de códecs](https://github.com/JuanEGamerYT/Deco
 En una copia de prueba con una aplicación de diagnóstico, MediaCodecList anunció 16 tipos, entre ellos H.264, HEVC, VP9, AAC y Opus. MediaDrm siguió sin ofrecer Widevine. MediaExtractor y MediaCodec procesaron una muestra MP4 local de un segundo en memoria. El decodificador H.264 entregó los 12 cuadros a 320 × 180. El de AAC no entregó bloques en esa prueba. La detección de tipos, la decodificación en memoria y la presentación de video y audio por HDMI son comprobaciones distintas.
 
 Con un segundo MP4 de tres segundos, H.264 Baseline a 320 × 180 y 12 fps, AAC estéreo a 48 kHz y sin lista de edición MP4, el sistema entregó 36 cuadros de video de 36 muestras y 142 bloques de audio de 142 muestras. Ambos decodificadores llegaron a fin de flujo. No se aisló la causa del resultado distinto del primer archivo. La reproducción de YouTube y la salida HDMI siguen sin validarse.
+
+</details>

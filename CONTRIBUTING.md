@@ -1,9 +1,9 @@
-# Colaborar en DecoLibre
+# Cómo colaborar
 
-Abrí un issue con la revisión de placa y tu resultado. Indicá si surge de una foto, del Android instalado o de una prueba de arranque. Quitá números de serie, códigos QR, direcciones de red, tokens y datos personales.
+[Guías](docs/README.md) · [Abrir un issue](https://github.com/JuanEGamerYT/DecoLibre/issues/new/choose)
 
-- Interfaz. Enviá un JSON en profiles/ y comprobalo con tools/check.py. No incluyas apps ni permisos nuevos.
-- Placa. Creá un directorio nuevo en boards/ siguiendo el ejemplo. Anotá las diferencias con placas cercanas y el origen y licencia del código. Mantené installer_verified y emmc_boot_verified en false hasta verificar la instalación y el arranque sin tarjeta en una unidad de prueba.
-- Sistema. Documentá el kernel, las rutas de montaje y la recuperación. Adjuntá resultados reproducibles de inicio, mando, red, sonido y video. Una imagen para una revisión no se considera universal.
+- **Interfaz.** Compartí el perfil y la resolución. Probá las flechas, OK y Atrás en 720p. Comprobá que el menú se recupere si una app falta y que el perfil persista tras reiniciar. Verificá también la vuelta a Kanji simple.
+- **Otra placa.** Creá una ficha en `boards/` con la revisión exacta, los componentes, el origen de los datos y las diferencias con la referencia. Conservá `installer_verified` y `emmc_boot_verified` en falso hasta probar instalación, arranque sin tarjeta y recuperación.
+- **Sistema.** Explicá el problema, el cambio y cómo reproducir el resultado. Indicá si probaste en emulador o hardware real. Separá cada cambio de mantenimiento en su propio PR.
 
-Ejecutá python3 -m unittest discover -s tests antes de abrir el PR. Publicá solo material que tengas derecho a distribuir. No subas copias de eMMC, aplicaciones comerciales, claves de firma o archivos de cuentas.
+Desde la raíz ejecutá `python3 tools/check.py` y `python3 -m unittest discover -s tests`. Indicá la procedencia y la licencia de cada aporte. Excluí fotos con identificadores, direcciones de red, credenciales, códigos QR, archivos privados, volcados de eMMC y aplicaciones comerciales.

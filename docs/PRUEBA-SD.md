@@ -1,4 +1,6 @@
-# DecoLibre 9 en la R329Q_V8.1
+# Laboratorio · Arranque por tarjeta
+
+[DecoLibre](../README.md) · Si ya tenés una imagen completa, seguí la [guía para usuarios](MICROSD.md). Esta página conserva el procedimiento original de desarrollo y los resultados de esa prueba.
 
 Este ensayo usa una tarjeta para probar el arranque antes de diseñar un instalador interno. La imagen de laboratorio carece de instalador. No la escribas en la eMMC. Una tarjeta con el cargador equivocado puede impedir el arranque y el cargador se ejecuta antes de las restricciones de Linux.
 
@@ -38,6 +40,9 @@ bash tools/arm_test.sh "$IMAGEN_SD" "$RAMDISK" "$KERNEL_VIRTUAL" "$DTB"
 
 La ejecución dura hasta 15 minutos y guarda un registro privado bajo local/. El verificador busca el montaje de system mediante dm-verity, el inicio de Zygote y la acción sys.boot_completed=1 en orden. Rechaza registros con fallos de servicios esenciales. Aun con ese resultado hay que comprobar la interfaz y la reproducción.
 
+<details>
+<summary>Historial de pruebas y resultados técnicos</summary>
+
 ## Resultado del 18 de diciembre de 2026
 
 Usamos el [sistema de la ejecución 50230611106](https://github.com/JuanEGamerYT/DecoLibre/actions/runs/50230611106) y el [ramdisk de la ejecución 50244221011](https://github.com/JuanEGamerYT/DecoLibre/actions/runs/50244221011). La verificación local comprobó la firma de desarrollo, el árbol SHA-256 de dm-verity, la tabla GPT y la lectura de cada componente. El kernel rechazó la extensión FEC y Android montó el sistema con dm-verity sin corrección de errores.
@@ -52,3 +57,5 @@ Usamos el [sistema de la ejecución 50230611106](https://github.com/JuanEGamerYT
 | Tarjeta real, eMMC y recuperación | Sin ensayar |
 
 Los registros y las imágenes completas permanecen en local/. Los números de ejecución identifican las pruebas incluso después de que caduquen los artefactos temporales de GitHub.
+
+</details>
