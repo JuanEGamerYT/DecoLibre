@@ -54,7 +54,7 @@ public class Home extends Activity {
         ImageView logo=new ImageView(this);
         logo.setImageResource(R.drawable.deco_icon);
         panel.addView(logo,unit(82),unit(82));
-        panel.addView(label("DecoLibre 0.2 Candy    ·    "+(step+1)+" de 3",20),-1,unit(56));
+        panel.addView(label("DecoLibre    ·    "+(step+1)+" de 3",20),-1,unit(56));
         String[] titles={"Conectá tu televisor","Tu perfil en DecoLibre","Cuenta de Google"};
         String[] hints={"Elegí Wi-Fi o continuá con Ethernet. También podés hacerlo después.",
             "Este nombre solo se guarda en el inicio de este dispositivo.",
