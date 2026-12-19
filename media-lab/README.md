@@ -1,4 +1,4 @@
-# DecoLibre 0.3 · Laboratorio multimedia
+# DecoLibre 0.3 Aurora · Laboratorio multimedia
 
 Experimentos independientes para Android 9 ARM en R329Q_V8.1. La tarjeta Candy 0.2 sigue siendo el control. Ningún paso escribe en la placa.
 
@@ -19,15 +19,15 @@ adb -s "$SERIAL" shell am start -W -n org.decolibre.medialab/.Probe
 adb -s "$SERIAL" logcat -d -s DLMedia:I
 ```
 
-La app muestra resultados en pantalla y no solicita permisos. Usa [MediaDrm](https://developer.android.com/reference/android/media/MediaDrm) para consultar ClearKey y Widevine y abrir una sesión temporal, sin leer identificadores ni solicitar licencias. Una sesión abierta no demuestra reproducción comercial. No se incluye un proveedor Widevine ni datos del equipo.
+La app muestra resultados en pantalla y no solicita permisos. Usa [MediaDrm](https://developer.android.com/reference/android/media/MediaDrm) para consultar ClearKey y Widevine y abrir una sesión temporal, sin leer identificadores ni solicitar licencias. Si Widevine abre una sesión, consulta si cada formato requiere un decodificador seguro. Una sesión abierta no demuestra reproducción comercial. No se incluye un proveedor Widevine ni datos del equipo.
 
-En gráficos, comprueba un píxel en una superficie EGL fuera de pantalla e indica el renderizador. Para video prueba cada decodificador normal que anuncia el sistema con 12 fotogramas sintéticos a 1280×720 por formato. Usa [MediaCodec](https://developer.android.com/reference/android/media/MediaCodec) con salida a memoria y espera fin de flujo. Un resultado de 12/12 no acredita velocidad en tiempo real, salida a pantalla, fidelidad visual, audio o reproducción protegida. Los decodificadores exclusivos para superficies pueden fallar en esta modalidad.
+En gráficos, comprueba un píxel en una superficie EGL fuera de pantalla e indica el renderizador. Para video prueba cada decodificador normal que anuncia el sistema con 12 fotogramas sintéticos a 1280×720 por formato. Usa [MediaCodec](https://developer.android.com/reference/android/media/MediaCodec) con dos salidas separadas, memoria y Surface. En la segunda busca zonas con predominio rojo y azul en una textura nueva por prueba. Esto permite detectar cuadros negros o uniformes. Un resultado de 12/12 no acredita velocidad en tiempo real, salida HDMI, fidelidad visual, audio o reproducción protegida. Los decodificadores exclusivos para superficies pueden fallar en esta modalidad.
 
 ## Servicio DRM y diagnóstico de Mali
 
-En el flujo Pie experimental, la entrada opcional `media_lab` selecciona el producto para SD. Dejá `ram_only` desactivado. El proceso conserva SwiftShader y gralloc.default. Incluye el [servicio DRM de Pie](https://android.googlesource.com/platform/hardware/interfaces/+/android-9.0.0_r61/drm/1.0/default/) y su implementación de 32 bits. Verifica la presencia del servicio, su archivo init, la implementación y el plugin ClearKey. El producto sigue siendo experimental.
+En el flujo Pie experimental, la entrada opcional `media_lab` selecciona el producto para SD con [Pantalla y HDMI](../aurora/README.md). Dejá `ram_only` desactivado. El proceso conserva SwiftShader y gralloc.default. Incluye el [servicio DRM de Pie](https://android.googlesource.com/platform/hardware/interfaces/+/android-9.0.0_r61/drm/1.0/default/) y su implementación de 32 bits. Verifica la presencia del servicio, su archivo init, la implementación y el plugin ClearKey. El producto sigue siendo experimental.
 
-El parche de [HwcLoader](https://android.googlesource.com/platform/hardware/interfaces/+/android-9.0.0_r61/graphics/composer/2.1/utils/passthrough/include/composer-passthrough/2.1/HwcLoader.h) registra el retorno al buscar hwcomposer y, si corresponde, gralloc, al abrir el dispositivo o el framebuffer. Buscá DLMedia con la etiqueta ComposerHal. Si hwcomposer falta pero gralloc y framebuffer retornan 0, funcionó el camino alternativo. No reemplaces los tres componentes de golpe. Primero compará la base y una única modificación en una SD recuperable.
+El parche de [HwcLoader](https://android.googlesource.com/platform/hardware/interfaces/+/android-9.0.0_r61/graphics/composer/2.1/utils/passthrough/include/composer-passthrough/2.1/HwcLoader.h) registra el retorno al buscar hwcomposer y, si corresponde, gralloc, al abrir el dispositivo o el framebuffer. También informa nombres de módulos, dimensiones del framebuffer, stride y formato cuando la apertura tiene éxito. Buscá DLMedia con la etiqueta ComposerHal. Si hwcomposer falta pero gralloc y framebuffer retornan 0, funcionó el camino alternativo. No reemplaces los tres componentes de golpe. Primero compará la base y una única modificación en una SD recuperable.
 
 ## Decodificación Rockchip
 

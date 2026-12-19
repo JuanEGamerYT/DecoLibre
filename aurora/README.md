@@ -1,0 +1,24 @@
+# DecoLibre 0.3 Aurora · Pantalla y HDMI
+
+Prototipo para Android 9 ARM y R329Q_V8.1. El flujo experimental de Pie integra estos cambios al elegir `media_lab` con `ram_only` desactivado. Requiere un árbol limpio de android-9.0.0_r61. El preparador comprueba las huellas de los archivos de Ajustes y del servicio HDMI antes de editarlos. La tarjeta Candy queda como referencia.
+
+## Ajustes → Pantalla y HDMI
+
+Al entrar o pulsar **Volver a detectar**, el servicio consulta el conector HDMI activo y prueba cada modo progresivo con DRM/KMS TEST_ONLY. **Automática** elige el modo preferido entre los admitidos hasta 1080p. Si falta esa preferencia usa el de mayor área y prioriza la frecuencia a igual tamaño. Los modos superiores se ofrecen manualmente como experimentales. Se escala el framebuffer de Android a la salida elegida. Cambiar la señal a 1080p conserva el renderizado original de la interfaz.
+
+**Conservar** mantiene el cambio hasta reiniciar. **Volver**, salir de Ajustes, perder el cliente o dejar pasar 15 segundos provoca un intento de restaurar el modo anterior. El servicio nativo controla el plazo y verifica la lectura del modo. Si el kernel se bloquea o el cable se desconecta, la recuperación puede fallar. El prototipo requiere un único HDMI activo, un plano primario y acceso exclusivo a KMS. No usar a la vez con un compositor que controle KMS.
+
+## HDMI-CEC
+
+El adaptador usa /dev/cec0 como dispositivo de reproducción y delega la navegación al servicio HDMI de Android. El encendido con selección de entrada y el apagado al suspender son independientes y opcionales. No incluye ARC. El mando del televisor requiere CEC habilitado también en el televisor. El receptor infrarrojo del deco se prueba por separado.
+
+## Verificación
+
+Ejecutar desde la raíz con un árbol AOSP Pie disponible.
+
+```bash
+python3 -m unittest discover -s tests
+bash aurora/test.sh /ruta/a/android-9.0.0_r61
+```
+
+Las simulaciones sustituyen el adaptador CEC y el controlador de pantalla. Para aceptar una imagen hace falta arrancar desde una SD de prueba, registrar la salida inicial del televisor, probar primero el vencimiento de 15 segundos, confirmar otro modo y comprobar el reinicio. Verificar flechas, OK y Atrás desde el mando del televisor y probar encendido y suspensión solo con consentimiento. Repetir con otro televisor y con reconexión HDMI. Mantener disponible un teclado USB. Ver también el [laboratorio multimedia](../media-lab/README.md).

@@ -10,6 +10,8 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.WindowManager;
 import android.widget.ScrollView;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.nio.ByteBuffer;
 import java.util.UUID;
@@ -20,6 +22,7 @@ import java.util.concurrent.Executors;
 public final class Probe extends Activity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private TextView output;
+    private FrameLayout box;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -31,9 +34,14 @@ public final class Probe extends Activity {
         output.setTextColor(Color.WHITE);
         scroll.setBackgroundColor(Color.rgb(16, 16, 18));
         scroll.addView(output);
-        setContentView(scroll);
+        LinearLayout root = new LinearLayout(this);
+        root.setBackgroundColor(Color.rgb(16, 16, 18));
+        root.addView(scroll, new LinearLayout.LayoutParams(0, -1, 1));
+        box = new FrameLayout(this);
+        root.addView(box, 320, 180);
+        setContentView(root);
         worker.execute(() -> {
-            report("DecoLibre 0.3 · Diagnóstico local de multimedia");
+            report("DecoLibre 0.3 Aurora · Diagnóstico local de multimedia");
             test("EGL", Probe::graphics);
             test("ClearKey", () -> drm("e2719d58-a985-b3c9-781a-b030af78d30e", false));
             test("Widevine", () -> drm("edef8ba9-79d6-4ace-a3c8-27dcd51d21ed", true));
@@ -77,6 +85,17 @@ public final class Probe extends Activity {
                         String level = drm.getPropertyString("securityLevel");
                         if (level != null && level.matches("L[123]")) result += " · " + level;
                     } catch (IllegalArgumentException ignored) { }
+                }
+                if (widevine) {
+                    try {
+                        MediaCrypto crypto = new MediaCrypto(uuid, session);
+                        try {
+                            result += " · decodificador seguro requerido";
+                            for (String mime : new String[]{"video/avc", "video/hevc", "video/x-vnd.on2.vp9"})
+                                result += " " + mime.substring(6) + "=" +
+                                    (crypto.requiresSecureDecoderComponent(mime) ? "sí" : "no");
+                        } finally { crypto.release(); }
+                    } catch (MediaCryptoException e) { result += " · MediaCrypto no disponible"; }
                 }
                 return result;
             } finally {
@@ -139,14 +158,19 @@ public final class Probe extends Activity {
             for (String type : info.getSupportedTypes()) {
                 if (!type.equalsIgnoreCase(mime)) continue;
                 found++;
-                test(info.getName(), () -> decode(clip, info.getName()));
+                test(info.getName() + " · RAM", () -> decode(clip, info.getName(), null));
+                test(info.getName() + " · Surface", () -> {
+                    try (VideoTarget target = new VideoTarget(box)) {
+                        return decode(clip, info.getName(), target);
+                    }
+                });
                 break;
             }
         }
         return found == 0 ? "sin decodificador" : "decodificadores probados " + found;
     }
 
-    private String decode(String clip, String name) throws Exception {
+    private String decode(String clip, String name, VideoTarget target) throws Exception {
         try (AssetFileDescriptor fd = getAssets().openFd(clip)) {
             MediaExtractor source = new MediaExtractor();
             try {
@@ -154,13 +178,13 @@ public final class Probe extends Activity {
                 source.selectTrack(0);
                 MediaCodec codec = MediaCodec.createByCodecName(name);
                 try {
-                    codec.configure(source.getTrackFormat(0), null, null, 0);
+                    codec.configure(source.getTrackFormat(0), target == null ? null : target.open(), null, 0);
                     codec.start();
                     long start = SystemClock.elapsedRealtime();
                     int frames = 0;
                     boolean sentEnd = false;
                     MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
-                    while (!worker.isShutdown() && SystemClock.elapsedRealtime() - start < 30000) {
+                    while (!worker.isShutdown() && SystemClock.elapsedRealtime() - start < 60000) {
                         int in = sentEnd ? -1 : codec.dequeueInputBuffer(10000);
                         if (in >= 0) {
                             int size = source.readSampleData(codec.getInputBuffer(in), 0);
@@ -174,12 +198,15 @@ public final class Probe extends Activity {
                         }
                         int out = codec.dequeueOutputBuffer(info, 10000);
                         if (out < 0) continue;
-                        if (info.size > 0 && (info.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0)
-                            frames++;
-                        codec.releaseOutputBuffer(out, false);
-                        if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0)
-                            return (frames == 12 ? "OK " : "incompleto ") + frames + "/12 · " +
-                                (SystemClock.elapsedRealtime() - start) + " ms";
+                        boolean frame = info.size > 0 && (info.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0;
+                        if (frame) frames++;
+                        codec.releaseOutputBuffer(out, frame && target != null);
+                        if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                            long time = SystemClock.elapsedRealtime() - start;
+                            boolean image = target == null || target.visible();
+                            return (frames == 12 && image ? "OK " : "incompleto ") + frames + "/12 · " +
+                                time + " ms" + (target == null ? "" : image ? " · color verificado" : " · sin color");
+                        }
                     }
                     return "interrumpido · " + frames + "/12";
                 } finally { codec.release(); }

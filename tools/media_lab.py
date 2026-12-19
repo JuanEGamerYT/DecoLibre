@@ -24,6 +24,16 @@ def instrument(header):
         indent = " " * (12 if operation == "gralloc" else 8)
         header = header.replace(line, line + '\n' + indent +
                                 f'ALOGI("DLMedia {operation} rc=%d", error);')
+        if operation in ("hwcomposer", "gralloc"):
+            detail = (f'if (!error && module && module->name) ALOGI("DLMedia {operation} '
+                      'module=%s", module->name);')
+        elif operation == "framebuffer":
+            detail = ('if (!error && device) ALOGI("DLMedia fb=%ux%u stride=%u format=%d", '
+                      'unsigned(device->width), unsigned(device->height), unsigned(device->stride), int(device->format));')
+        else:
+            continue
+        trace = f'ALOGI("DLMedia {operation} rc=%d", error);'
+        header = header.replace(trace, trace + '\n' + indent + detail)
     return header
 
 

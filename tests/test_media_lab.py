@@ -38,7 +38,9 @@ class MediaTests(unittest.TestCase):
         int error = module->methods->open(module, HWC_HARDWARE_COMPOSER, &device);
 """
         traced = media_lab.instrument(loader)
-        self.assertEqual(traced.count("DLMedia "), 4)
+        self.assertEqual(traced.count("DLMedia "), 7)
+        self.assertIn("if (!error && device)", traced)
+        self.assertIn("gralloc module=%s", traced)
         self.assertEqual([x for x in traced.splitlines() if "DLMedia" not in x],
                          loader.splitlines())
         with self.assertRaises(ValueError):

@@ -1,0 +1,11 @@
+type dlhdmi, domain;
+type dlhdmi_exec, exec_type, vendor_file_type, file_type;
+type dlhdmi_socket, file_type;
+type dlhdmi_card, dev_type;
+type dlhdmi_cec, dev_type;
+init_daemon_domain(dlhdmi)
+allow dlhdmi self:unix_stream_socket create_stream_socket_perms;
+allow dlhdmi device:dir search;
+allow dlhdmi dlhdmi_card:chr_file rw_file_perms;
+unix_socket_connect(system_app, dlhdmi, dlhdmi)
+allow hal_tv_cec_default dlhdmi_cec:chr_file rw_file_perms;

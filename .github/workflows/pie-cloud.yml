@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       media_lab:
-        description: 'Laboratorio 0.3 con ClearKey y trazas del compositor. Incompatible con ram_only.'
+        description: 'Aurora 0.3 con HDMI, CEC, ClearKey y trazas del compositor. Incompatible con ram_only.'
         type: boolean
         default: false
       ram_lab:
