@@ -53,6 +53,21 @@ def stage(tree):
     if f"/vendor/bin/hw/{SERVICE}" not in (src / (SERVICE + ".rc")).read_text():
         raise ValueError("Ruta del servicio DRM inesperada")
     traced = instrument(loader.read_text())
+    if traced.count("#include <log/log.h>") != 1:
+        raise ValueError("Falta la cabecera de log del compositor")
+    if (loader.parent / "mali_diag.h").exists():
+        raise ValueError("Ya existe el diagnóstico Mali")
+    diagnostic = Path(__file__).resolve().parents[1] / "media-lab/mali_diag.h"
+    (loader.parent / "mali_diag.h").write_bytes(diagnostic.read_bytes())
+    traced = traced.replace("#include <log/log.h>", """#include <log/log.h>
+#define DL_GPU_LOG(fmt, ...) ALOGI("DLMedia " fmt, __VA_ARGS__)
+#include "mali_diag.h"
+#undef DL_GPU_LOG""")
+    for name in ("gralloc", "framebuffer"):
+        trace = f'ALOGI("DLMedia {name} rc=%d", error);'
+        if traced.count(trace) != 1:
+            raise ValueError(name)
+        traced = traced.replace(trace, trace + " if (error) dlMaliDiagnostics();")
     loader.write_text(traced)
     product.write_text(text + f"\n# Media lab, Pie 32-bit. ClearKey only.\nPRODUCT_PACKAGES += {SERVICE} {IMPL}\n")
 

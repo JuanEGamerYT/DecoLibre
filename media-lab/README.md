@@ -43,11 +43,11 @@ El parche de [HwcLoader](https://android.googlesource.com/platform/hardware/inte
 
 ## Decodificación Rockchip
 
-El [paquete de fuentes de Pie](../boards/r329q-v8.1/pie/README.md) selecciona MPP en rk322x. El siguiente paso prepara por separado el código de libmpp y libvpu de [Rockchip 1.0.11](https://github.com/rockchip-linux/mpp/tree/aa16300bc41e713432b3c97edfc334d7ae9a50ba) sin ejecutar scripts externos.
+El [paquete de fuentes de Pie](../boards/r329q-v8.1/pie/README.md) selecciona MPP en rk322x. El siguiente paso prepara por separado el código de libmpp y libvpu de [Rockchip 1.1.0](https://github.com/rockchip-linux/mpp/tree/c08762ebfadeb4e986d2fed993bc7a54862d3ebe) sin ejecutar scripts externos.
 
 ```bash
 mkdir -p local
-curl -fsSL https://codeload.github.com/rockchip-linux/mpp/tar.gz/aa16300bc41e713432b3c97edfc334d7ae9a50ba -o local/mpp.tar.gz
+curl -fsSL https://codeload.github.com/rockchip-linux/mpp/tar.gz/c08762ebfadeb4e986d2fed993bc7a54862d3ebe -o local/mpp.tar.gz
 src=$(python3 tools/stage_mpp.py local/mpp.tar.gz)
 bash media-lab/check-soc.sh "$src"
 # Con el árbol de hardware extraído de la tarjeta
@@ -57,3 +57,19 @@ bash media-lab/check-soc.sh "$src"
 El detector de MPP busca de atrás hacia adelante en la tabla y toma rk3229 al ver las dos cadenas de la placa. La adaptación limita la corrección a la pareja exacta de Candy. Requiere confirmar el chip físico RK3228A antes de usar este perfil en otra caja. El ensayo en C solo compila la tabla y la función de selección. La tabla de RK3228 indica el bloque de video para AVC y HEVC. Se conserva VP9 por software mientras falten mediciones en la placa.
 
 Pendiente compilar el conjunto MPP, OMX y libstagefrighthw contra Pie, revisar permisos y búferes, comprobar los dispositivos del kernel y validar fotogramas en la placa antes de anunciar capacidades en media_codecs.xml. El flujo media_lab todavía no integra esos módulos ni cambia la GPU predeterminada.
+
+## Diagnóstico de Mali y HDR10
+
+El ensamblado experimental agrega una consulta de solo lectura cuando el compositor no puede cargar gralloc o abrir el framebuffer. Busca en el registro las líneas DLMedia. El código de error 2 significa que falta la ruta y el 13 indica acceso denegado en ese proceso. El diagnóstico comprueba la versión de la interfaz Utgard del kernel frente a la referencia 900 de Rockchip 4.4, la apertura de ION y los tamaños de la pantalla. Una coincidencia con 900 no identifica la versión que requiere una biblioteca propietaria. No se cambian permisos ni se activa Mali automáticamente.
+
+También se puede compilar la consulta independiente con un compilador ARM para Linux. Los permisos del proceso que la ejecuta pueden diferir de los del compositor.
+
+```bash
+arm-linux-gnueabihf-gcc -static -Os media-lab/mali_diag.c -o local/mali-diag
+```
+
+Para el APK se necesita Python 3 y x265 con Main 10. El generador valida con ffprobe una muestra sintética HEVC de 10 bits con PQ, BT.2020, información de pantalla de masterización y niveles de luz. MediaLab compara la entrada y el primer cuadro de salida en memoria, los perfiles publicados por cada decodificador y las capacidades de pantalla de Android. El bloque estático se comprueba por tamaño y tipo. Los datos de color pueden acompañar a una salida convertida a 8 bits. Para verificar HDR10 real falta medir la profundidad efectiva de la superficie y la señal del televisor.
+
+En Pie r61, [HWC2OnFbAdapter](https://android.googlesource.com/platform/hardware/interfaces/+/android-9.0.0_r61/graphics/composer/2.1/utils/hwc2onfbadapter/HWC2OnFbAdapter.cpp) devuelve cero tipos HDR. Para ofrecer HDR10 se requiere una ruta de presentación que conserve la precisión y envíe los metadatos al conector. El perfil de referencia mantiene SDR.
+
+Con el archivo de fuentes verificado y Android NDK en ANDROID_NDK_HOME, ejecutar `bash media-lab/build-mpp.sh local/mpp.tar.gz`. Se requiere CMake, Ninja y readelf. Las bibliotecas de prueba en `local/mpp-arm` se mantienen separadas de la ROM. La prueba del detector exige RKVDEC, HEVC y la capacidad de 10 bits en la tabla de MPP. No demuestra que el bloque del chip acepte una muestra concreta.

@@ -6,8 +6,8 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-COMMIT = "aa16300bc41e713432b3c97edfc334d7ae9a50ba"
-DIGEST = "b3eca1ec683d640a15bc2bd2a2d72ddeb2099c1fea0d2507f10e9a8f8f870771"
+COMMIT = "c08762ebfadeb4e986d2fed993bc7a54862d3ebe"
+DIGEST = "82da3d7ea5926021d48fcaf56cde2e6cb39c3eaad11e06f3cf2a9bfbb3133852"
 ROOT = Path(__file__).resolve().parents[1]
 MATCH = "static const MppSocInfo *check_soc_info(const char *soc_name)\n{\n"
 FIX = '''    /* DecoLibre R329Q V8.1: retain the first, exact compatible.
