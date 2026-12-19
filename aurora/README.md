@@ -43,3 +43,5 @@ El inicio prioriza los iconos y la navegación local. Tras presentar las apps es
 
 
 Los perfiles de 1 y 2 GiB son experimentales. El kernel 4.4 virtual aceptó los cuatro tamaños con 1 GiB de RAM. Esa prueba comprueba la activación al arrancar. No mide la capacidad efectiva para datos poco compresibles ni la fluidez. Evitá elegir un tamaño en función del espacio en disco. Para medir resultados usá la misma carga de apps después de cada reinicio y registrá el intercambio utilizado, la presión de memoria y los tiempos de cuadro.
+
+[Cómo medir memoria, CPU y fluidez en la placa](../docs/RENDIMIENTO.md)
