@@ -21,6 +21,7 @@ if [[ ${DECO_RAM_LAB:-false} == true ]]; then
     if [[ ${DECO_MEDIA_LAB:-false} == true ]]; then
         python3 "$repo_root/tools/media_lab.py" "$tree"
         python3 "$repo_root/tools/aurora.py" "$tree"
+        python3 "$repo_root/tools/video_rgb.py" "$tree"
         bash "$repo_root/aurora/test.sh" "$tree"
     fi
     goals+=(ramdisk simg2img)

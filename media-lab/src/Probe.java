@@ -22,7 +22,7 @@ import java.util.concurrent.Executors;
 public final class Probe extends Activity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private TextView output;
-    private FrameLayout box;
+    private FrameLayout box, reference;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -30,7 +30,7 @@ public final class Probe extends Activity {
         ScrollView scroll = new ScrollView(this);
         output = new TextView(this);
         output.setPadding(48, 32, 48, 32);
-        output.setTextSize(17);
+        output.setTextSize(14);
         output.setTextColor(Color.WHITE);
         scroll.setBackgroundColor(Color.rgb(16, 16, 18));
         scroll.addView(output);
@@ -38,7 +38,12 @@ public final class Probe extends Activity {
         root.setBackgroundColor(Color.rgb(16, 16, 18));
         root.addView(scroll, new LinearLayout.LayoutParams(0, -1, 1));
         box = new FrameLayout(this);
-        root.addView(box, 320, 180);
+        LinearLayout panels = new LinearLayout(this);
+        panels.setOrientation(LinearLayout.VERTICAL);
+        reference = new FrameLayout(this);
+        panels.addView(box, 320, 180);
+        panels.addView(reference, 320, 180);
+        root.addView(panels, 320, -2);
         setContentView(root);
         worker.execute(() -> {
             report("DecoLibre 0.3 Aurora · Diagnóstico local de multimedia");
@@ -159,11 +164,13 @@ public final class Probe extends Activity {
                 if (!type.equalsIgnoreCase(mime)) continue;
                 found++;
                 test(info.getName() + " · RAM", () -> decode(clip, info.getName(), null));
-                test(info.getName() + " · Surface", () -> {
-                    try (VideoTarget target = new VideoTarget(box)) {
-                        return decode(clip, info.getName(), target);
-                    }
-                });
+                for (boolean separate : new boolean[]{true, false}) {
+                    test(separate ? "SurfaceView" : "TextureView", () -> {
+                        try (VideoTarget target = new VideoTarget(box, separate)) {
+                            return decode(clip, info.getName(), target);
+                        }
+                    });
+                }
                 break;
             }
         }
@@ -179,9 +186,12 @@ public final class Probe extends Activity {
                 MediaCodec codec = MediaCodec.createByCodecName(name);
                 try {
                     codec.configure(source.getTrackFormat(0), target == null ? null : target.open(), null, 0);
+                    if (target != null) codec.setOnFrameRenderedListener(
+                        (c, pts, ns) -> target.rendered++, new android.os.Handler(getMainLooper()));
                     codec.start();
                     long start = SystemClock.elapsedRealtime();
                     int frames = 0;
+                    String control = "sin muestra";
                     boolean sentEnd = false;
                     MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
                     while (!worker.isShutdown() && SystemClock.elapsedRealtime() - start < 60000) {
@@ -200,12 +210,21 @@ public final class Probe extends Activity {
                         if (out < 0) continue;
                         boolean frame = info.size > 0 && (info.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0;
                         if (frame) frames++;
+                        if (frame && frames == 1 && target == null) {
+                            try (Image sample = codec.getOutputImage(out)) {
+                                control = ReferenceFrame.show(sample, reference)
+                                    ? "RGB565 con color" : "sin patrón RGB565";
+                            } catch (RuntimeException unavailable) {
+                                control = "sin acceso YUV";
+                            }
+                        }
                         codec.releaseOutputBuffer(out, frame && target != null);
                         if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
                             long time = SystemClock.elapsedRealtime() - start;
                             boolean image = target == null || target.visible();
                             return (frames == 12 && image ? "OK " : "incompleto ") + frames + "/12 · " +
-                                time + " ms" + (target == null ? "" : image ? " · color verificado" : " · " + target.failure());
+                                time + " ms" + (target == null ? " · " + control : " · avisos " + target.rendered +
+                                (image ? " · color verificado" : " · " + target.failure()));
                         }
                     }
                     return "interrumpido · " + frames + "/12";

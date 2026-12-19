@@ -21,7 +21,19 @@ adb -s "$SERIAL" logcat -d -s DLMedia:I
 
 La app muestra resultados en pantalla y no solicita permisos. Usa [MediaDrm](https://developer.android.com/reference/android/media/MediaDrm) para consultar ClearKey y Widevine y abrir una sesión temporal, sin leer identificadores ni solicitar licencias. Si Widevine abre una sesión, consulta si cada formato requiere un decodificador seguro. Una sesión abierta no demuestra reproducción comercial. No se incluye un proveedor Widevine ni datos del equipo.
 
-En gráficos, comprueba un píxel en una superficie EGL fuera de pantalla e indica el renderizador. Para video prueba cada decodificador normal que anuncia el sistema con 12 fotogramas sintéticos a 1280×720 por formato. Usa [MediaCodec](https://developer.android.com/reference/android/media/MediaCodec) con dos salidas separadas, memoria y Surface. En la segunda busca zonas con predominio rojo y azul en una textura nueva por prueba. Esto permite detectar cuadros negros o uniformes. Un resultado de 12/12 no acredita velocidad en tiempo real, salida HDMI, fidelidad visual, audio o reproducción protegida. Los decodificadores exclusivos para superficies pueden fallar en esta modalidad.
+En gráficos, comprueba un píxel en una superficie EGL fuera de pantalla e indica el renderizador. Para video prueba cada decodificador normal que anuncia el sistema con 12 fotogramas sintéticos a 1280×720 por formato. Usa [MediaCodec](https://developer.android.com/reference/android/media/MediaCodec) con tres salidas independientes.
+
+- **RAM** cuenta los cuadros y convierte una muestra del primero desde YUV a RGB565 en la app. La imagen de referencia aparece abajo a la derecha. Se usa solo para los clips locales de prueba.
+- **SurfaceView** intenta leer la capa de video con PixelCopy. El resultado 3 indica que la fuente todavía no tiene datos.
+- **TextureView** espera la actualización de una textura nueva y comprueba sus píxeles. En ambas superficies se buscan regiones rojas y azules. Los avisos de presentación son orientativos.
+
+Un resultado de 12/12 cuenta las salidas del decodificador. La prueba visual requiere además detectar el patrón. El resultado no acredita velocidad en tiempo real, salida HDMI, fidelidad visual, audio o reproducción protegida. Los decodificadores exclusivos para superficies pueden fallar en memoria.
+
+## Video por software en Aurora
+
+En Pie r61, [SoftwareRenderer](https://android.googlesource.com/platform/frameworks/av/+/android-9.0.0_r61/media/libstagefright/colorconversion/SoftwareRenderer.cpp) selecciona YV12 para YUV420 de 8 bits. El [gralloc de referencia](https://android.googlesource.com/platform/hardware/libhardware/+/android-9.0.0_r61/modules/gralloc/gralloc.cpp) rechaza ese formato. El flujo experimental media_lab activa `ro.decolibre.rgb565=true` para usar el ColorConverter de Pie con esos formatos. La conversión tiene coste de CPU y reduce la precisión del color. Se mantienen las ramas de 10 bits y HDR sin validar. Al cambiar de compositor o gralloc, volver a evaluar esta opción.
+
+Para comparar imágenes, ejecutar el mismo APK en Candy y en Aurora. Comprobar las tres muestras y las dos superficies por separado. Si aparece la referencia pero fallan las superficies, revisar el registro de SoftwareRenderer y GraphicBufferAllocator. Verificar después un video público de YouTube y, por separado, reproducción autorizada en Netflix. Esta prueba local no interviene en DRM.
 
 ## Servicio DRM y diagnóstico de Mali
 
