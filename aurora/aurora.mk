@@ -10,3 +10,5 @@ PRODUCT_COPY_FILES += \
     device/decolibre/pie/aurora/memory.rc:system/etc/init/decolibre-memory.rc \
     device/decolibre/pie/aurora/fstab.dl256:system/etc/fstab.dl256 \
     device/decolibre/pie/aurora/fstab.dl512:system/etc/fstab.dl512
+PRODUCT_COPY_FILES += device/decolibre/pie/aurora/fstab.dl1024:system/etc/fstab.dl1024
+PRODUCT_COPY_FILES += device/decolibre/pie/aurora/fstab.dl2048:system/etc/fstab.dl2048

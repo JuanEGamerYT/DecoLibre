@@ -35,8 +35,11 @@ La consulta conserva la configuración de color del kernel. Una capacidad anunci
 
 ## Memoria en la placa de 1 GiB
 
-En Ajustes → Memoria elegí 256 MiB (predeterminado), 512 MiB o Desactivada y reiniciá. La capacidad indica el tamaño lógico de intercambio. Los datos comprimidos usan parte de la RAM física. No hay intercambio en microSD ni eMMC. Para volver al perfil inicial, seleccioná 256 MiB y reiniciá.
+En Ajustes → Memoria elegí 256 MiB (predeterminado), 512 MiB, 1 GiB, 2 GiB o Desactivada y reiniciá. La capacidad indica el tamaño lógico de intercambio. Los datos comprimidos usan parte de la RAM física. No hay intercambio en microSD ni eMMC. Para volver al perfil inicial, seleccioná 256 MiB y reiniciá.
 
-El arranque lee la selección persistente una sola vez. Solo /dev/block/zram0 recibe la etiqueta swap_block_device prevista por Pie para init y mkswap. El registro del kernel debe indicar Adding 262140k o 524284k swap on /dev/block/zram0. Verificá también /proc/swaps cuando esté disponible. Un menú con el valor guardado por sí solo no confirma la activación.
+El arranque lee la selección persistente una sola vez. Solo /dev/block/zram0 recibe la etiqueta swap_block_device prevista por Pie para init y mkswap. El registro del kernel debe indicar Adding 262140k, 524284k, 1048572k o 2097148k swap on /dev/block/zram0. Verificá también /proc/swaps cuando esté disponible. Un menú con el valor guardado por sí solo no confirma la activación.
 
 El inicio prioriza los iconos y la navegación local. Tras presentar las apps espera 1,5 segundos antes de consultar la cuenta y las recomendaciones. La descarga de imágenes tiene prioridad de fondo. Al salir de inicio se descartan las tareas pendientes de recomendaciones. Los servicios esenciales de Android, audio, DRM, red y entrada conservan su orden. No se modifica el inicio de las aplicaciones de terceros.
+
+
+Los perfiles de 1 y 2 GiB son experimentales. El kernel 4.4 virtual aceptó los cuatro tamaños con 1 GiB de RAM. Esa prueba comprueba la activación al arrancar. No mide la capacidad efectiva para datos poco compresibles ni la fluidez. Evitá elegir un tamaño en función del espacio en disco. Para medir resultados usá la misma carga de apps después de cada reinicio y registrá el intercambio utilizado, la presión de memoria y los tiempos de cuadro.
