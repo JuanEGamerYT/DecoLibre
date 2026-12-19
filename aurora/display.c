@@ -10,6 +10,7 @@
 #include <xf86drm.h>
 #include <xf86drmMode.h>
 #include "preview.h"
+#include "edid.h"
 
 struct screen {
     int fd;
@@ -33,6 +34,23 @@ static uint32_t property(int fd, uint32_t id, uint32_t type, const char *name, u
     }
     drmModeFreeObjectProperties(props);
     return result;
+}
+
+static void capabilities(int client, const struct screen *s) {
+    int hdr = -1, formats = -1, depth = -1;
+    uint64_t value = 0;
+    if (property(s->fd, s->connector, DRM_MODE_OBJECT_CONNECTOR, "EDID", &value) && value) {
+        drmModePropertyBlobPtr blob = drmModeGetPropertyBlob(s->fd, value);
+        if (blob) {
+            hdr = hdr_flags(blob->data, blob->length);
+            drmModeFreePropertyBlob(blob);
+        }
+    }
+    if (property(s->fd, s->connector, DRM_MODE_OBJECT_CONNECTOR, "hdmi_output_mode_capacity", &value))
+        formats = value & 15;
+    if (property(s->fd, s->connector, DRM_MODE_OBJECT_CONNECTOR, "hdmi_color_depth_capacity", &value))
+        depth = value & 127;
+    dprintf(client, "CAPS %d %d %d\n", formats, depth, hdr);
 }
 
 static drmModeConnectorPtr current(struct screen *s) {
@@ -132,7 +150,10 @@ static int matches(int fd, uint32_t id, const drmModeModeInfo *m) {
 // One connection per command. Only choose modes returned by this connector.
 static void transact(int client, struct screen *s, drmModeConnectorPtr c, const char *command) {
     int list = !strcmp(command, "LIST");
-    if (list) dprintf(client, "CURRENT %u %u %d\n", s->old.hdisplay, s->old.vdisplay, refresh(&s->old));
+    if (list) {
+        dprintf(client, "CURRENT %u %u %d\n", s->old.hdisplay, s->old.vdisplay, refresh(&s->old));
+        capabilities(client, s);
+    }
     const drmModeModeInfo *best = NULL, *choice = NULL;
     for (int i = 0; i < c->count_modes; i++) {
         const drmModeModeInfo *m = &c->modes[i];

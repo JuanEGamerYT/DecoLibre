@@ -22,3 +22,13 @@ bash aurora/test.sh /ruta/a/android-9.0.0_r61
 ```
 
 Las simulaciones sustituyen el adaptador CEC y el controlador de pantalla. Para aceptar una imagen hace falta arrancar desde una SD de prueba, registrar la salida inicial del televisor, probar primero el vencimiento de 15 segundos, confirmar otro modo y comprobar el reinicio. Verificar flechas, OK y Atrás desde el mando del televisor y probar encendido y suspensión solo con consentimiento. Repetir con otro televisor y con reconexión HDMI. Mantener disponible un teclado USB. Ver también el [laboratorio multimedia](../media-lab/README.md).
+
+## Color y HDR
+
+Al pulsar **Volver a detectar**, la sección **Color y HDR · Compatibilidad** muestra tres fuentes independientes.
+
+- Las propiedades del controlador Rockchip indican los formatos RGB y YCbCr y las profundidades que detectó. Cada combinación depende de la resolución y la frecuencia.
+- Los bloques CTA del EDID del televisor indican PQ, HLG, metadatos estáticos de tipo 1 y BT.2020. Solo se transmiten indicadores a Ajustes. Un EDID truncado o con suma incorrecta se muestra como «sin datos».
+- Android informa qué formatos HDR ofrece a las aplicaciones a través de Display.HdrCapabilities.
+
+La consulta conserva la configuración de color del kernel. Una capacidad anunciada no confirma la señal activa. Para validar HDR10 hay que probar una fuente HDR10 con un decodificador compatible, comprobar que la cadena gráfica conserve los datos y verificar en el televisor la entrada HDR. La ruta RGB565 de los clips SDR pierde precisión y queda fuera de esa prueba.

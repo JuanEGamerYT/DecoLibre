@@ -90,6 +90,47 @@ public final class AuroraDisplay extends Activity {
         request("LIST");
     }
 
+    private static String names(int bits, String... values) {
+        if (bits < 0) return "sin datos";
+        StringBuilder list = new StringBuilder();
+        for (int i = 0; i < values.length; i++) {
+            if ((bits & (1 << i)) == 0 || values[i].isEmpty()) continue;
+            if (list.length() > 0) list.append(" · ");
+            list.append(values[i]);
+        }
+        return list.length() == 0 ? "sin indicación" : list.toString();
+    }
+
+    private String colorInfo(String caps) {
+        StringBuilder info = new StringBuilder();
+        if (caps != null) {
+            String[] a = caps.split(" ");
+            int formats = Integer.parseInt(a[0]), depth = Integer.parseInt(a[1]);
+            int hdr = Integer.parseInt(a[2]);
+            info.append("Formatos HDMI según el controlador\n")
+                .append(names(formats, "RGB", "YCbCr 4:4:4", "YCbCr 4:2:2", "YCbCr 4:2:0"))
+                .append("\nProfundidad anunciada · ").append(names(depth, "8 bits", "10 bits",
+                    "12 bits", "16 bits", "10 bits 4:2:0", "12 bits 4:2:0", "16 bits 4:2:0"))
+                .append("\nTelevisor (EDID) · ").append(names(hdr, "PQ", "HLG", "Metadatos tipo 1", "BT.2020"))
+                .append("\n");
+        }
+        android.view.Display.HdrCapabilities androidHdr =
+            getWindowManager().getDefaultDisplay().getHdrCapabilities();
+        info.append("HDR que Android ofrece a las apps · ");
+        if (androidHdr == null) return info.append("sin datos").toString();
+        int[] types = androidHdr.getSupportedHdrTypes();
+        if (types.length == 0) info.append("ninguno");
+        for (int type : types) {
+            switch (type) {
+                case android.view.Display.HdrCapabilities.HDR_TYPE_HDR10: info.append("HDR10 "); break;
+                case android.view.Display.HdrCapabilities.HDR_TYPE_HLG: info.append("HLG "); break;
+                case android.view.Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION: info.append("Dolby Vision "); break;
+                default: info.append("tipo ").append(type).append(" ");
+            }
+        }
+        return info.toString();
+    }
+
     private String label(String key) {
         String[] a = key.split(" ");
         return String.format(Locale.getDefault(), "%s × %s   ·   %.2f Hz%s", a[0], a[1],
@@ -125,17 +166,21 @@ public final class AuroraDisplay extends Activity {
                 if (cmd.equals("LIST") && line.startsWith("CURRENT ")) {
                     String active = label(line.substring(8));
                     LinkedHashSet<String> modes = new LinkedHashSet<>();
-                    String auto = null;
+                    String auto = null, caps = null;
                     while (!"END".equals(line = in.readLine())) {
                         if (line == null) throw new EOFException();
+                        if (line.startsWith("CAPS ")) caps = line.substring(5);
                         if (line.startsWith("MODE ")) modes.add(line.substring(5));
                         if (line.startsWith("AUTO ")) auto = line.substring(5);
                     }
-                    final String preferred = auto;
+                    final String preferred = auto, capabilities = caps;
                     ui.post(() -> {
                         if (generation != id) return;
                         status.setText("Actual · " + active + (modes.isEmpty()
                             ? "\nSin modos validados" : "\nLos cambios duran hasta reiniciar."));
+                        title("Color y HDR · Compatibilidad", 19);
+                        title(colorInfo(capabilities), 15);
+                        title("Depende de la resolución y la frecuencia. La señal activa puede variar.", 14);
                         if (preferred != null) option("AUTO", "Automática · " + label(preferred));
                         for (String mode : modes) option(mode, label(mode));
                     });
