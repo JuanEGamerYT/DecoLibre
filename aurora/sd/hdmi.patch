@@ -1,0 +1,18 @@
+--- a/drivers/gpu/drm/rockchip/rockchip_drm_drv.c
++++ b/drivers/gpu/drm/rockchip/rockchip_drm_drv.c
+@@ -0,0 +1,2 @@
++#include <linux/console.h>
++#include <linux/fb.h>
+@@ -1504,0 +1507,12 @@
++
++	/* Opt in on the R329Q lab DT only. No fbcon to light the HDMI link. */
++	if (of_property_read_bool(dev->of_node, "decolibre,initial-unblank") &&
++	    private->fbdev_helper && private->fbdev_helper->fbdev) {
++		struct fb_info *info = private->fbdev_helper->fbdev;
++		int rc;
++
++		console_lock();
++		rc = fb_blank(info, FB_BLANK_UNBLANK);
++		console_unlock();
++		dev_info(dev, "DecoLibre initial unblank: %d\n", rc);
++	}
