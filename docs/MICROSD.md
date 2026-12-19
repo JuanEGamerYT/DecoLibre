@@ -2,13 +2,15 @@
 
 [Inicio](../README.md) · [Revisión de placa](../boards/r329q-v8.1/README.md) · [Descargas](https://github.com/JuanEGamerYT/DecoLibre/releases)
 
+**Para Aurora V0.3** generá primero la [imagen local con Multitool](https://github.com/JuanEGamerYT/DecoLibre/tree/v0.3-aurora-preview/aurora/sd). El archivo que se graba es `DecoLibre-Aurora-V0.3-R329Q.img`. Compará su suma con `IMAGEN.sha256` y seguí desde el paso 3 con una microSD vacía de al menos 8 GB.
+
 ## Antes de grabar
 
 1. Confirmá la revisión de la placa y el tipo de memoria. Si tu equipo no figura en las notas de la versión, no uses esa imagen.
 2. Buscá un archivo identificado como **imagen completa para microSD** y su suma SHA‑256. Si solo hay código fuente, un APK, un paquete para emulador, `system.img` o `ramdisk.img`, detenete. Ninguno de esos archivos prepara por sí solo una tarjeta arrancable.
 3. Respaldá la tarjeta y confirmá que podés recuperar el sistema original. Usá un lector y una tarjeta vacía de la capacidad indicada en la versión. Desconectá otras unidades extraíbles para evitar confusiones.
 4. Verificá la suma del archivo indicado en las notas. En PowerShell usá `Get-FileHash .\archivo.zip -Algorithm SHA256` y en Linux `sha256sum archivo.zip`. Sustituí el nombre de ejemplo. Si difiere de la publicada, descartá la descarga.
-5. Descomprimí el paquete hasta obtener el archivo de disco `.img`. Copiarlo como archivo a una tarjeta formateada no la prepara para el arranque.
+5. Si la imagen viene comprimida, descomprimí el paquete hasta obtener el archivo de disco `.img`. Copiarlo como archivo a una tarjeta formateada no la prepara para el arranque.
 
 ## Elegí una herramienta
 
