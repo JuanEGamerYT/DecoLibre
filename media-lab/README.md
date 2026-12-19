@@ -91,3 +91,17 @@ Una lista Mali vacía indica que falta una respuesta legible. Aunque el controla
 Para revisar un informe ANR de Android 9 y una traza de hilos obtenidos en el laboratorio, usá `python3 tools/app_stalls.py informe.txt.gz trace_01`. Conservá los archivos originales en privado. La herramienta admite texto o gzip y limita cada entrada a 4 MiB descomprimidos. Contrastá el PID y la hora de cada traza con el informe antes de asociarlos.
 
 El resumen indica el tipo de espera, la CPU total y el consumo por proceso. En sistemas multinúcleo el valor de un proceso puede superar 100 %. Los campos ausentes quedan en null. Los indicadores de RenderProxy, SwiftShader y compilación corresponden al instante de captura. Para distinguir saturación gráfica de presión de memoria, contrastá esas muestras con los registros del kernel, las estadísticas de memoria y pruebas repetidas de la misma aplicación. Un error de servicio posterior al arranque requiere un diagnóstico separado.
+
+### Aislar el fallo de ION en el gestor de búferes de fábrica
+
+En la prueba de QEMU ARM con el kernel 4.4 y un nodo rockchip,ion con system-heap, el módulo original cargó y falló al abrir el framebuffer. El registro de SELinux informó un intento de escritura sobre ion_device. Pie abre /dev/ion en lectura. La adaptación privada cambia únicamente ion_open para este consumidor. Las demás funciones siguen en la biblioteca de la placa. La libion global de Android queda intacta.
+
+Para reproducir el ensamblado local se necesitan las bibliotecas propias del modelo de referencia, libc.so de 32 bits del sistema Pie, un compilador Android ARMv7 API 28 y ld.lld en PATH. El script comprueba las dos entradas de la placa por SHA-256 y crea un directorio privado. No publiques ese directorio.
+
+```bash
+set -e
+ruta=$(python3 tools/ion_lab.py /ruta/libion.so /ruta/gralloc.rk30board.so /ruta/pie/lib/libc.so)
+python3 tools/audit_system.py /ruta/system.img --lib "$ruta"
+```
+
+En el ensayo se usó un compilador cruzado ARM con ABI softfp y el enlazador GNU. Se colocaron los tres módulos del directorio en vendor/lib conservando hw/ y las etiquetas same_process_hal_file, en una copia local de laboratorio con SwiftShader. Se conservó SELinux en enforcing. La comparación usó el mismo acceso de sistema y grupo graphics a /dev/ion. La ruta con apertura en lectura devolvió framebuffer rc=0 a 1280 × 720. Quedan pendientes la aceleración EGL física, el acceso a los búferes durante la reproducción y la compatibilidad de las operaciones específicas del fabricante. Mantener separado de la imagen predeterminada.
