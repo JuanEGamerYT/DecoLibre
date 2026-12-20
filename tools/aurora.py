@@ -14,7 +14,16 @@ HDMI_GUARD = """
         }
         // The feature can exist without a working CEC HAL. Keep audio booting.
         if (mHdmiManager != null) {"""
+DEVELOPMENT = JAVA / "system/development/DevelopmentFragment.java"
+USB_LOOKUP = "UsbManager manager = (UsbManager) getActivity().getSystemService(Context.USB_SERVICE);"
+USB_GUARD = """
+            // Host-only TV boxes may have no USB gadget service.
+            if (manager == null) {
+                mUsbConfiguration.setVisible(false);
+                return;
+            }"""
 HASHES = {
+    DEVELOPMENT: "a2a320871fa6b0724633707d66de4e2bb5101de2fb029a256763843e318a3e9b",
     AUDIO: "4ef75a1e04d5256025bc8c114fa262b21d7867f5c75b33598bebbacdac8a0858",
     TV / "AndroidManifest.xml": "2cc8b96c5a61b36f0edaf8cb6e2e7faaefbd1de01ef07b7dc0eb673881bbbdc1",
     JAVA / "MainFragment.java": "e083d489ca88342ca08f3eeadaa8e446cbdefe8c08b0ef469a22949d65b70275",
@@ -60,6 +69,7 @@ def stage(tree):
             raise ValueError(str(rel))
     patches = [
         (AUDIO, HDMI_LOOKUP, HDMI_GUARD),
+        (DEVELOPMENT, USB_LOOKUP, USB_GUARD),
         (TV / "AndroidManifest.xml", "</application>",
          '    <activity android:name=".AuroraDisplay" android:exported="false" '
          'android:screenOrientation="landscape" android:label="Pantalla y HDMI" />'
